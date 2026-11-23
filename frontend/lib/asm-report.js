@@ -14,7 +14,7 @@
   const FONT = 'TH SarabunPSK';
   const FONTS = { ascii: FONT, hAnsi: FONT, cs: FONT, eastAsia: FONT };
   const C = { navy: '1F3A5F', ink: '1F2937', muted: '6B7280', line: 'D9DEE5', soft: 'F3F5F8', soft2: 'EAF0F6',
-    warn: 'FFF4DC', warnLine: 'E0B34F', note: 'FFFBEB', oat: '1F3A5F', scn: '2A9D8F', self: 'E07A1F', avg: 'A23B72', up: 'B54708', down: '175CD3' };
+    warn: 'FFF4DC', warnLine: 'E0B34F', note: 'FFFBEB', oat: '1F3A5F', scn: '2A9D8F', self: 'E07A1F', avg: 'A23B72', up: '3F7D3A', down: 'B42318' };
   const HEX = k => '#' + C[k];
   const KEYS = ['oat', 'scn', 'self', 'avg'];       // ลำดับการแสดงผลของทุกค่า
   const BASE = ['oat', 'scn', 'self'];              // แหล่งข้อมูลจริง (avg คำนวณจาก 3 แหล่งนี้)
@@ -32,6 +32,8 @@
   const fmt = v => v == null ? '–' : String(r1(v));
   const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
   const sg = d => d == null ? '–' : (d > 0 ? '+' : '') + String(r1(d));
+  // คอลัมน์ Δ ในตารางแสดงเป็น VP ลบค่านั้น (+ = VP เห็นสูงกว่า) ส่วนค่าภายใน dT/dS ยังเป็นค่านั้นลบ VP เพื่อให้ข้อความวิเคราะห์เดิมไม่เปลี่ยน
+  const vpMinus = d => d == null ? null : r1(-d) + 0;
   const thDate = s => {
     const d = s instanceof Date ? s : new Date(s);
     if (isNaN(d)) return '–';
@@ -394,7 +396,7 @@
       cell(sumKids, rw[1], { margins: { top: 0, bottom: 0, left: 200, right: 0 }, verticalAlign: VerticalAlign.TOP })] })]);
 
     // --- 2. ตารางคะแนน (คอลัมน์ตามค่าที่ติ๊ก) ---
-    const COLH = { oat: 'VP', scn: 'ข้อทดสอบ', self: 'ตนเอง', avg: 'ค่าเฉลี่ย', dT: 'Δ ข้อทดสอบ-VP', dS: 'Δ ตนเอง-VP' };
+    const COLH = { oat: 'VP', scn: 'ข้อทดสอบ', self: 'ตนเอง', avg: 'ค่าเฉลี่ย', dT: 'Δ VP-ข้อทดสอบ', dS: 'Δ VP-ตนเอง' };
     const COLW = { oat: 800, scn: 1250, self: 950, avg: 1050, dT: 1494, dS: 1494 };
     const cols = colsSel.concat(showDT ? ['dT'] : [], showDS ? ['dS'] : []);
     const IDXW = 2750, fitScale = (W - IDXW) / cols.reduce((s, k) => s + COLW[k], 0), scale = Math.min(1.8, fitScale);
@@ -409,10 +411,10 @@
     const dcell = (d, w) => cell([T(sg(d), 14.5, { align: AlignmentType.CENTER, bold: d != null && Math.abs(d) >= 1,
       color: d == null ? C.muted : Math.abs(d) < 1 ? C.ink : d > 0 ? C.up : C.down })], w, { verticalAlign: VerticalAlign.CENTER, borders: { top: none, left: none, right: none, bottom: hair } });
     const partialAny = a.rows.some(r => r.partial);
-    const rowCell = (r, k, w) => k === 'dT' ? dcell(r.dT, w) : k === 'dS' ? dcell(r.dS, w)
+    const rowCell = (r, k, w) => k === 'dT' ? dcell(vpMinus(r.dT), w) : k === 'dS' ? dcell(vpMinus(r.dS), w)
       : k === 'avg' ? vcell(r.A, w, { bold: true, star: r.partial, shade: onlyAvg ? undefined : 'FFFFFF' }) : vcell(pick(r, k), w);
     const sumCell = (k, w) => k === 'dT' || k === 'dS'
-      ? cell([T(sg(k === 'dT' ? o.dT : o.dS), 14.5, { align: AlignmentType.CENTER, bold: true })], w, { shading: fill(C.soft2), verticalAlign: VerticalAlign.CENTER })
+      ? cell([T(sg(vpMinus(k === 'dT' ? o.dT : o.dS)), 14.5, { align: AlignmentType.CENTER, bold: true })], w, { shading: fill(C.soft2), verticalAlign: VerticalAlign.CENTER })
       : vcell(k === 'avg' ? o.A : k === 'oat' ? o.V : k === 'scn' ? o.T : o.S, w, { shade: C.soft2, bold: true, star: k === 'avg' && partialAny });
     const scoreRows = [new TableRow({ tableHeader: true, cantSplit: true, children: [hcell('Index', cw[0], true)].concat(cols.map((k, j) => hcell(COLH[k], cws[j]))) })];
     a.rows.forEach(r => scoreRows.push(new TableRow({ cantSplit: true, children: [
@@ -436,7 +438,7 @@
       avg: ['ค่าเฉลี่ย', 'เฉลี่ยของ VP, ข้อทดสอบ และตนเองที่มีข้อมูล (น้ำหนักเท่ากัน) ใช้เป็นภาพรวม']
     };
     const guide = colsSel.map(k => GUIDE[k]);
-    if (showDT || showDS) guide.push(['Δ', 'ผลต่างเทียบกับ VP (+ สูงกว่า VP, - ต่ำกว่า VP) ตัวหนาและมีสีเมื่อต่างตั้งแต่ 1 ระดับ']);
+    if (showDT || showDS) guide.push(['Δ', 'VP ลบค่านั้น (+ สีเขียว = VP เห็นสูงกว่า, - สีแดง = VP เห็นต่ำกว่า) ตัวหนาและมีสีเมื่อต่างตั้งแต่ 1 ระดับ']);
     const closing = onlyAvg ? 'ค่าเฉลี่ยรวมมุมมองที่วัดคนละแบบไว้ในตัวเลขเดียว จึงอาจซ่อนความต่างระหว่างมุมมอง ใช้เป็นภาพรวมประกอบการชวนคุย ไม่ควรใช้ตัดสินเดี่ยว ๆ'
       : colsSel.length === 1 ? 'ค่านี้เป็นมุมมองเดียว ใช้ประกอบการชวนคุย ไม่ควรใช้ตัดสินเดี่ยว ๆ'
       : 'ค่าเหล่านี้วัดคนละแบบ จึงใช้ประกอบกันเพื่อชวนคุย ไม่ควรใช้ค่าใดค่าหนึ่งตัดสินเดี่ยว ๆ';

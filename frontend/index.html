@@ -198,37 +198,6 @@
   @media(max-width:900px){.kpi-value-row{grid-template-columns:repeat(2,1fr);row-gap:14px;}}
   @media(max-width:420px){.kpi-vg-v{font-size:14px;}.kpi-vg-item.main .kpi-vg-v{font-size:17px;}}
 
-  /* ธงติดตามโครงการ 5 ข้อ (ใต้การ์ด Project Value) - นิยามตามที่ OAT กำหนด 17 พ.ย. 69 */
-  .kfl-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px;}
-  .kfl-head .kpi-top{margin-bottom:0;}
-  .kfl-sum{margin-left:auto;font-size:11px;color:var(--muted);}
-  .kfl-sum b{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;color:var(--kc);}
-  .kfl-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
-  @media(max-width:1080px){.kfl-row{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}}
-  .kfl-item{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0;
-    padding:9px 11px 10px;border-radius:9px;border:1px solid var(--line-soft);border-left:3px solid var(--line);
-    background:var(--surface-2);transition:.15s;}
-  .kfl-item:hover{background:var(--surface);border-color:var(--line);}
-  .kfl-item:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
-  .kfl-item.on{background:var(--surface);box-shadow:var(--sh-md);}
-  .kfl-item.zero{border-left-color:color-mix(in srgb,var(--success) 55%,transparent);}
-  .kfl-item.warn{border-left-color:var(--warning);}
-  .kfl-item.crit{border-left-color:var(--critical);}
-  .kfl-l{font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);line-height:1.3;}
-  .kfl-v{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:800;line-height:1.1;color:var(--ink);}
-  .kfl-v small{font-family:'Inter',system-ui,sans-serif;font-size:11px;font-weight:500;color:var(--faint);margin-left:4px;}
-  .kfl-item.zero .kfl-v{color:var(--success);}
-  .kfl-item.warn .kfl-v{color:var(--warning);}
-  .kfl-item.crit .kfl-v{color:var(--critical);}
-  .kfl-d{font-size:10.5px;color:var(--muted);line-height:1.35;}
-  .kfl-list{display:none;margin-top:10px;border-top:1px solid var(--line-soft);padding-top:8px;overflow-x:auto;}
-  .kfl-list.open{display:block;}
-  .kfl-list .tf-tbl{min-width:600px;}
-  .kfl-cap{font-size:11px;color:var(--ink-2);font-weight:600;margin-bottom:4px;}
-  .kfl-cap small{font-weight:400;color:var(--faint);margin-left:6px;}
-  .kfl-none{font-size:11px;color:var(--success);padding:4px 0;}
-  .kfl-days{font-family:'IBM Plex Mono',monospace;font-weight:700;white-space:nowrap;}
-  .kfl-days.warn{color:var(--warning);} .kfl-days.crit{color:var(--critical);}
   .kpi-gap-remark{
     margin-top:14px;padding-top:12px;border-top:1px dashed var(--line-soft);
     font-size:11px;color:var(--warning);line-height:1.7;
@@ -370,15 +339,6 @@
   .arch-date-lb{font-size:10.5px;color:var(--faint);display:flex;align-items:center;gap:6px;}
   .arch-date{font-family:inherit;font-size:10.5px;padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);}
   .arch-msg{font-size:10.5px;color:var(--muted);}
-  /* สถานะสำรองถาวรบน GitHub (ใต้ปุ่มของการ์ดคลัง) */
-  .arch-backup{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;padding:9px 18px;border-bottom:1px solid var(--line-soft);font-size:11px;color:var(--muted);line-height:1.5;}
-  .arch-backup:empty{display:none;}
-  .arch-backup b{font-weight:700;}
-  .arch-backup.ok b{color:var(--success);}
-  .arch-backup.warn b{color:var(--warning);}
-  .arch-backup.bad b{color:var(--critical);}
-  .arch-backup code{font-size:10.5px;background:var(--surface-2);padding:1px 5px;border-radius:4px;}
-  .arch-backup .admin-update-btn{padding:4px 10px;font-size:10.5px;}
   /* Training Certificated: ตารางผู้มีสิทธิ์สอบ CAPM / PMP */
   .ce-block{padding:14px 18px 6px;}
   .ce-block + .ce-block{border-top:1px solid var(--line-soft);}
@@ -1956,6 +1916,7 @@
   .asm-tbl th:first-child,.asm-tbl td:first-child{text-align:left;}
   .asm-tbl th{color:var(--muted);font-weight:600;font-size:11.5px;}
   .asm-tbl .gap{font-weight:700;color:var(--critical);}
+  .asm-tbl .gap-up{font-weight:700;color:var(--success);}
   .asm-people{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
   .asm-chip{padding:7px 13px;border-radius:20px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;}
   .asm-chip.active{background:var(--brand);border-color:var(--brand);color:#fff;}
@@ -1975,6 +1936,22 @@
   .asm-refinfo{font-size:12px;color:var(--muted);align-self:center;margin-left:4px;}
   #asmAdminRoot.asm-loading .asm-radar-grid{opacity:.45;transition:opacity .15s;pointer-events:none;}
   .asm-msg.err{color:var(--critical);} .asm-msg.good{color:var(--success);}
+  /* โปรไฟล์วิธีคิดและวิธีทำงาน (AI) */
+  .asm-prof{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;}
+  .asm-prof h4{margin:0 0 3px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14.5px;font-weight:800;}
+  .asm-prof .psub{font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:10px;}
+  .asm-prof .pbar{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin:8px 0;}
+  .asm-prof .pbar .asm-btn{padding:7px 14px;font-size:12.5px;}
+  .asm-prof .pmeta{font-size:11.5px;color:var(--faint);}
+  .asm-prof-list{margin:8px 0;border-top:1px solid var(--line-soft);}
+  .asm-prof-row{display:flex;gap:10px;align-items:baseline;padding:6px 2px;border-bottom:1px solid var(--line-soft);font-size:12.5px;}
+  .asm-prof-row .pn{flex:0 0 96px;font-weight:700;}
+  .asm-prof-row .ps{flex:1;color:var(--muted);}
+  .asm-prof-row .ps.ok{color:var(--success);} .asm-prof-row .ps.warn{color:#8A5A00;} .asm-prof-row .ps.err{color:var(--critical);}
+  .asm-prof-pv{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line-soft);font-size:13px;line-height:1.75;color:var(--ink-2);}
+  .asm-prof-pv .phl{font-weight:800;font-size:14px;color:var(--ink);margin-bottom:4px;}
+  .asm-prof-pv ul{margin:6px 0 0;padding-left:18px;} .asm-prof-pv li{margin:2px 0;}
+  .asm-prof-pv .pcf{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--bg-tint);color:var(--muted);margin-left:6px;}
 
   /* ---------------- Login screen ---------------- */
   #dashboardWrap{display:none;}
@@ -2829,7 +2806,7 @@
       <div class="p-body">
         <div style="padding:13px 18px;border-bottom:1px solid var(--line-soft);font-size:11.5px;color:var(--faint);line-height:1.6">
           เลือก "ทุกคน" ให้การ์ดนั้นเห็นได้ทุกคนในทีม หรือติ๊กเลือกเฉพาะบางคน แล้วกด "อัปเดต" ต่อการ์ด - มีผลทันทีตอนคนนั้นโหลด/รีเฟรชหน้าครั้งถัดไป<br>
-          <span id="adminPersistNote">⚠️ การตั้งค่านี้เก็บใน memory ของ server - ถ้า redeploy backend จะรีเซ็ตกลับเป็นค่าเริ่มต้นทั้งหมด</span>
+          ⚠️ การตั้งค่านี้เก็บใน memory ของ server - ถ้า redeploy backend จะรีเซ็ตกลับเป็นค่าเริ่มต้นทั้งหมด
         </div>
         <div id="adminCardList"></div>
       </div>
@@ -2851,7 +2828,6 @@
           <label class="arch-date-lb">วันที่ของไฟล์เก่า <input type="date" id="archAsOf" class="arch-date"></label>
           <span id="archMsg" class="arch-msg"></span>
         </div>
-        <div id="archBackup" class="arch-backup"></div>
         <div id="archList"></div>
       </div>
     </div>
@@ -3474,104 +3450,6 @@ function buildFilters(){
   });
 }
 
-// ==== ธงติดตามโครงการ 5 ข้อ (การ์ดใต้ Project Value) ====
-// นิยามของ OAT (17 พ.ย. 69) ตรวจทานกับสูตรในรายงาน PMS Process Dashboard ของบริษัท (Rpt_PMS_OverAll_Project 16 พ.ย. 69)
-// ให้นับตรงกับรายงานทุกข้อ - ใช้คอลัมน์ Status ตามที่บันทึกในระบบ (ไม่ใช่สถานะที่แดชบอร์ดอนุมานจากวันปิดงาน)
-//   Not Update In-Progress     = Status Inprogress · มี Update Date และผ่านมาตั้งแต่ 14 วันขึ้นไป
-//   Not Update Contract Closed = Status Contract Closed · ไม่มี Update Date เลย หรือผ่านมาตั้งแต่ 14 วันขึ้นไป
-//   Pending Contract Close     = Status Inprogress · %Progress = 100
-//   Overdue Internal Kickoff   = Status Inprogress · มี Project Accept Date แต่ Internal Meeting Submit Date ว่าง และเลยมาเกิน 7 วัน
-//                                (ในระบบ Accept Date มีเวลาติดมาด้วย รายงานจึงขึ้นตั้งแต่วันที่ 8 - ตรงกับ "เกินกว่า 7 วัน")
-//   Overdue Project Transfer   = มี Contract Closed Date ผ่านมาตั้งแต่ 7 วัน แต่ Transfer Date ยังว่าง (ไม่ดูสถานะ)
-// นับเฉพาะโครงการในรายชื่อที่ติดตาม (โครงการที่ OAT ดูแลในฐานะ VP) - รายงานบริษัทนับทั้งทีม ซึ่งรวมโครงการก่อนหน้านั้นด้วย
-// โครงการที่ OAT ไม่ให้นับ แม้จะโผล่ในข้อมูล: 119251054 AOT - IPT and VG Replacement (อยู่ก่อนช่วงที่ OAT เป็น VP)
-const PMS_FLAG_EXCLUDE = new Set(['119251054']);
-const PMS_FLAGS = [
-  { k:'nuIp', en:'Not Update In-Progress',     th:'Inprogress ไม่อัปเดตตั้งแต่ 14 วัน',           sev:'warn', ref:'อัปเดตล่าสุด' },
-  { k:'nuCc', en:'Not Update Contract Closed', th:'Contract Closed ไม่อัปเดตตั้งแต่ 14 วัน',      sev:'warn', ref:'อัปเดตล่าสุด' },
-  { k:'pcc',  en:'Pending Contract Close',     th:'ความคืบหน้า 100% แต่ยังเป็น Inprogress',       sev:'warn', ref:'อัปเดตล่าสุด' },
-  { k:'oik',  en:'Overdue Internal Kickoff',   th:'ยังไม่ทำ internal kickoff เกิน 7 วันหลัง Accept', sev:'crit', ref:'Accept Date' },
-  { k:'opt',  en:'Overdue Project Transfer',   th:'Contract Close ครบ 7 วัน ยังไม่มี Transfer Date', sev:'crit', ref:'Contract Closed Date' },
-];
-function pmsFlagHits(list, today0){
-  const since = v => { const d = parseD(v); return d ? Math.round((today0 - d) / DAY) : null; };
-  const rawSt = p => String(p['Status'] || '').trim();
-  const isIp = p => /^in\s*progress$/i.test(rawSt(p));
-  const hits = { nuIp:[], nuCc:[], pcc:[], oik:[], opt:[] };
-  list.forEach(p => {
-    if(PMS_FLAG_EXCLUDE.has(String(p['Project Code'] || '').trim())) return;
-    const upd = hasCellValue(p['Update Date']) ? since(p['Update Date']) : null;
-    if(isIp(p) && upd != null && upd >= 14) hits.nuIp.push({ p, date:p['Update Date'], days:upd });
-    if(/^contract\s*closed$/i.test(rawSt(p)) && (upd == null || upd >= 14)) hits.nuCc.push({ p, date:p['Update Date'], days:upd });
-    if(isIp(p) && num(p['%Progress']) >= 100) hits.pcc.push({ p, date:p['Update Date'], days:upd });
-    const acc = since(p['Project Accept Date']);
-    if(isIp(p) && acc != null && acc > 7 && !hasCellValue(p['Internal Meeting Submit Date'])) hits.oik.push({ p, date:p['Project Accept Date'], days:acc });
-    const cc = since(p['Contract Closed Date']);
-    if(cc != null && cc >= 7 && !hasCellValue(p['Transfer Date'])) hits.opt.push({ p, date:p['Contract Closed Date'], days:cc });
-  });
-  Object.values(hits).forEach(a => a.sort((x, y) => (y.days ?? 1e9) - (x.days ?? 1e9)));
-  return hits;
-}
-function pmsFlagsCardHtml(list){
-  const today0 = new Date(); today0.setHours(0,0,0,0);
-  const hits = pmsFlagHits(list, today0);
-  const totalHits = PMS_FLAGS.reduce((t, f) => t + hits[f.k].length, 0);
-  const projN = new Set(PMS_FLAGS.flatMap(f => hits[f.k].map(h => String(h.p['Project Code']||'').trim()))).size;
-  const anyCrit = PMS_FLAGS.some(f => f.sev === 'crit' && hits[f.k].length);
-  const kc = !totalHits ? '#4F7A4A' : anyCrit ? '#A8482F' : '#B07A28';
-  const kt = !totalHits ? '#E6EDDF' : anyCrit ? '#F5E2DB' : '#F7EBD6';
-  const fmt = v => { const d = parseD(v); return d ? fmtDObj(d) : '-'; };
-  const items = PMS_FLAGS.map(f => {
-    const n = hits[f.k].length;
-    return `<button type="button" class="kfl-item ${n ? f.sev : 'zero'}" data-k="${f.k}" aria-expanded="false" title="${f.th} - กดเพื่อดูรายชื่อ">
-      <span class="kfl-l">${f.en}</span>
-      <span class="kfl-v">${n}<small>โครงการ</small></span>
-      <span class="kfl-d">${f.th}</span>
-    </button>`;
-  }).join('');
-  // รายชื่อแยกตามธง ซ่อนไว้ กดที่ช่องไหนแสดงของช่องนั้น
-  const lists = PMS_FLAGS.map(f => {
-    const rows = hits[f.k];
-    const body = rows.length ? `<table class="tf-tbl"><thead><tr><th>Project Code</th><th>ชื่อโครงการ</th><th>PM</th><th>สถานะ</th><th>%</th><th>${f.ref}</th><th>ผ่านมา</th></tr></thead><tbody>
-        ${rows.map(h => `<tr>
-          <td class="tf-code">${h.p['Project Code']||'-'}</td>
-          <td class="tf-name">${String(h.p['Project Name']||'-').slice(0,48)}</td>
-          <td>${pmKey(h.p['PM Name'])||'-'}</td>
-          <td>${statusTag(h.p)}</td>
-          <td>${hasCellValue(h.p['%Progress']) ? num(h.p['%Progress']).toFixed(num(h.p['%Progress']) % 1 ? 2 : 0) : '-'}</td>
-          <td>${fmt(h.date)}</td>
-          <td><span class="kfl-days ${f.sev}">${h.days == null ? (f.k === 'nuCc' ? 'ไม่เคยอัปเดต' : '-') : `${h.days} วัน`}</span></td>
-        </tr>`).join('')}</tbody></table>`
-      : `<div class="kfl-none">✓ ไม่มีโครงการเข้าเงื่อนไขนี้</div>`;
-    return `<div class="kfl-list" data-list="${f.k}"><div class="kfl-cap">${f.en}<small>${f.th}</small></div>${body}</div>`;
-  }).join('');
-  return `
-    <div class="kpi kpi-wide kpi-flags" style="--kc:${kc};--kt:${kt}">
-      <div class="kfl-head">
-        <div class="kpi-top">
-          <div class="kpi-ico">${svg(totalHits ? I.alert : I.check)}</div>
-          <div class="kpi-label"><div class="kpi-en">Project Follow-up</div><div class="kpi-th">โครงการที่ต้องตามตามเกณฑ์ 5 ข้อ · นับ ณ ${fmtDObj(today0)}</div></div>
-        </div>
-        <span class="kfl-sum">${totalHits ? `รวม <b>${totalHits}</b> รายการ จาก <b>${projN}</b> โครงการ` : 'ไม่มีโครงการที่ต้องตาม'}</span>
-      </div>
-      <div class="kfl-row">${items}</div>
-      ${lists}
-    </div>`;
-}
-// กดช่องธง = เปิด/ปิดรายชื่อของช่องนั้น (เปิดได้ทีละช่อง)
-function bindPmsFlags(root){
-  root.querySelectorAll('.kfl-item').forEach(btn => btn.addEventListener('click', () => {
-    const card = btn.closest('.kpi-flags');
-    const wasOn = btn.classList.contains('on');
-    card.querySelectorAll('.kfl-item').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); });
-    card.querySelectorAll('.kfl-list').forEach(l => l.classList.remove('open'));
-    if(!wasOn){
-      btn.classList.add('on'); btn.setAttribute('aria-expanded', 'true');
-      const l = card.querySelector(`.kfl-list[data-list="${btn.dataset.k}"]`); if(l) l.classList.add('open');
-    }
-  }));
-}
-
 function renderKPIs(list){
   const total = list.length;
   const inprog = list.filter(p=>/inprogress|กำลัง/i.test(p['Status']||'')).length;
@@ -3735,9 +3613,7 @@ function renderKPIs(list){
     </div>`;
   }
 
-  const kpisEl = document.getElementById('kpis');
-  kpisEl.innerHTML = cardsHtml + valueCardHtml + pmsFlagsCardHtml(list) + transferHtml;
-  bindPmsFlags(kpisEl);
+  document.getElementById('kpis').innerHTML = cardsHtml + valueCardHtml + transferHtml;
 }
 
 function renderPM(list){
@@ -13022,40 +12898,6 @@ async function renderPaymentArchiveAdmin(){
   const say = (txt, cls='') => { msgEl.className = 'arch-msg ' + cls; msgEl.textContent = txt; };
   const authHdr = () => ({ Authorization:`Bearer ${getToken()}` });
 
-  // สถานะสำรองถาวรบน GitHub - คลัง + ค่าสิทธิ์การ์ด + ขอบเขตข้อมูลการ์ด (server กู้คืนเองตอนเปิดหลัง redeploy)
-  function renderBackup(b){
-    const el = document.getElementById('archBackup');
-    const note = document.getElementById('adminPersistNote');
-    if(!el || !b) return;
-    const pad2 = n => String(n).padStart(2,'0');
-    const fmtDT = iso => { const d = new Date(iso); return isNaN(d) ? '-' : `${fmtDObj(d)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
-    const repo = b.repo ? `<code>${b.repo}</code>` : '';
-    let cls, html, btn = false;
-    if(b.configuredBadly){ cls = 'bad'; html = `<b>⚠ ตั้งค่าที่สำรองถาวรไม่ครบ</b> ต้องมีทั้ง BACKUP_GITHUB_TOKEN และ BACKUP_GITHUB_REPO (รูปแบบ owner/repo) บน Render`; }
-    else if(!b.enabled){ cls = 'warn'; html = `<b>⚠ ยังไม่มีที่สำรองถาวร</b> คลังและค่าสิทธิ์การ์ดจะหายทุกครั้งที่ redeploy - ตั้ง BACKUP_GITHUB_TOKEN และ BACKUP_GITHUB_REPO บน Render เพื่อเก็บถาวรใน GitHub`; }
-    else if(b.blocked === 'public-repo'){ cls = 'bad'; html = `<b>⛔ ไม่บันทึกขึ้น GitHub</b> ${repo} เป็น public - ข้อมูลการเงินต้องเก็บใน private repo เท่านั้น`; }
-    else if(b.blocked === 'same-as-deploy'){ cls = 'bad'; html = `<b>⛔ ไม่บันทึกขึ้น GitHub</b> ${repo} เป็น repo เดียวกับที่ Render ใช้ deploy - ต้องใช้คนละ repo ไม่งั้นทุกครั้งที่บันทึกจะ deploy ใหม่`; }
-    else if(b.lastError){ cls = 'bad'; btn = true; html = `<b>⚠ สำรองขึ้น GitHub ไม่สำเร็จ</b> ${repo} · ${b.lastError} · ระบบจะลองใหม่เองตอนข้อมูลเปลี่ยนครั้งถัดไป`; }
-    else { cls = 'ok'; btn = true;
-      html = `<b>☁ สำรองถาวรบน GitHub</b> ${repo} <span>บันทึกล่าสุด ${b.lastPushAt ? fmtDT(b.lastPushAt) : 'ยังไม่เคย'}</span>`
-        + (b.restoredAt ? `<span>· ตอนเปิด server กู้คืนได้ ${b.restoredCount || 0} โครงการ</span>` : ''); }
-    el.className = 'arch-backup ' + cls;
-    el.innerHTML = html + (btn ? ` <button type="button" class="admin-update-btn" id="archPushNow">☁ บันทึกตอนนี้</button>` : '');
-    if(note) note.textContent = (b.enabled && !b.blocked && !b.lastError && b.restored)
-      ? '☁ การตั้งค่านี้สำรองถาวรบน GitHub แล้ว - ไม่หายตอน redeploy'
-      : '⚠️ การตั้งค่านี้เก็บใน memory ของ server - ถ้า redeploy backend จะรีเซ็ตกลับเป็นค่าเริ่มต้นทั้งหมด';
-    const pb = document.getElementById('archPushNow');
-    if(pb) pb.addEventListener('click', async ()=>{
-      pb.disabled = true; say('กำลังบันทึกขึ้น GitHub...');
-      try{
-        const res = await fetch(`${API_BASE}/api/admin/backup/push`, { method:'POST', headers: authHdr() });
-        const jj = await res.json();
-        say(jj.ok ? 'บันทึกขึ้น GitHub แล้ว' : `บันทึกไม่สำเร็จ: ${(jj.backup && jj.backup.lastError) || jj.error || 'ไม่ทราบสาเหตุ'}`, jj.ok ? 'good' : 'bad');
-      }catch(e){ say('บันทึกไม่สำเร็จ: ' + e.message, 'bad'); }
-      await load();
-    });
-  }
-
   async function load(){
     try{
       const res = await fetch(`${API_BASE}/api/admin/payment-archive`, { headers: authHdr() });
@@ -13063,7 +12905,6 @@ async function renderPaymentArchiveAdmin(){
       if(!res.ok || !j.ok) throw new Error(j.error || 'ดึงข้อมูลคลังไม่สำเร็จ');
       const arch = j.projects.filter(p => !p.inLatestFile);
       cntEl.textContent = `${j.count} โครงการ · มาจากคลัง ${arch.length}`;
-      renderBackup(j.backup);
       const fmtIso = s => s ? fmtDate(String(s).slice(0,10)) : 'ไม่ระบุวันที่';
       // ป้ายรายชุดข้อมูล: อยู่ในไฟล์ล่าสุด (ปกติ) · มาจากคลัง (เส้นประ) · ไม่มีเลย (ขีดฆ่า สีเตือน)
       const partTag = q => q.src==='file' ? `<span class="pt">${q.k}</span>`
@@ -13592,7 +13433,7 @@ function paintRefresh(){
   if(box) box.classList.toggle('asm-loading', ADM_BUSY);
   if(b){ b.disabled = ADM_BUSY; b.innerHTML = ADM_BUSY ? '<i class="asm-spin"></i>กำลังรีเฟรช…' : '↻ รีเฟรช'; }
   if(inf){
-    if(ADM_BUSY) inf.textContent = 'กำลังดึงข้อมูลล่าสุดจาก Excel (อาจใช้เวลา 2-5 วินาที)…';
+    if(ADM_BUSY) inf.textContent = 'กำลังดึงข้อมูลล่าสุดจากที่เก็บผล (อาจใช้เวลา 2-5 วินาที)…';
     else if(ADM_FLASH) inf.innerHTML = ADM_FLASH;
     else inf.textContent = ADM_LAST ? 'อัปเดตล่าสุด ' + hhmmss(ADM_LAST) : '';
   }
@@ -13611,7 +13452,136 @@ async function loadAdmin(refresh, manual){
   OV = d; ADM_LAST = new Date();
   ADM_FLASH = (manual && !d.stale) ? '<span style="color:var(--success)">✓ รีเฟรชแล้ว ' + hhmmss(ADM_LAST) + '</span>' : '';
   $('asmAdminPanel').style.display = ''; renderAdmin();
+  if(!PROF.busy) profLoad();     // สถานะ "พร้อมวิเคราะห์/ข้อมูลเปลี่ยน" อาจเปลี่ยนหลังรีเฟรช/บันทึกคะแนน VP
   if(ADM_FLASH) setTimeout(()=>{ ADM_FLASH = ''; paintRefresh(); }, 3000);
+}
+/* ---------- โปรไฟล์วิธีคิดและวิธีทำงานรายบุคคล (AI วิเคราะห์ที่ server -> ดาวน์โหลด Word) ---------- */
+let PROF = {st:null, res:null, job:null, busy:false, msg:'', cls:'', timer:null};
+async function profLoad(){
+  const a = await api('GET','/api/assessment/admin/profile/state').catch(()=>({d:{}}));
+  if(a.d && a.d.ok){ PROF.st = a.d; if(a.d.job && a.d.job.state==='running'){ PROF.job = a.d.job; PROF.busy = true; profPoll(a.d.job.id); } }
+  const b = await api('GET','/api/assessment/admin/profile/result').catch(()=>({d:{}}));
+  if(b.d && b.d.ok) PROF.res = b.d;
+  profPaint();
+}
+async function profStart(force){
+  if(PROF.busy) return;
+  PROF.busy = true; PROF.msg = ''; PROF.cls = ''; PROF.job = null; profPaint();
+  const {d} = await api('POST','/api/assessment/admin/profile/start',{force:!!force, team:true}).catch(()=>({d:{}}));
+  if(!d.ok){ PROF.busy = false; PROF.msg = d.error || 'เริ่มวิเคราะห์ไม่สำเร็จ ลองใหม่อีกครั้ง'; PROF.cls = 'err'; profPaint(); return; }
+  profPoll(d.jobId);
+}
+async function profPoll(id){
+  clearTimeout(PROF.timer);
+  const {status, d} = await api('GET','/api/assessment/admin/profile/job/'+id).catch(()=>({status:0,d:{}}));
+  if(d.ok){
+    PROF.job = d.job;
+    if(d.job.state==='running'){ profPaint(); PROF.timer = setTimeout(()=>profPoll(id), 2000); return; }
+    PROF.busy = false;
+    const err = d.job.steps.filter(x=>x.state==='error').length;
+    PROF.msg = d.job.state==='error' ? ('วิเคราะห์ไม่สำเร็จ: '+(d.job.error||'')) : (err ? 'เสร็จบางส่วน - '+err+' คนวิเคราะห์ไม่สำเร็จ (ดูรายละเอียดด้านล่าง)' : '✓ วิเคราะห์เสร็จแล้ว');
+    PROF.cls = d.job.state==='error' ? 'err' : (err ? 'err' : 'good');
+    await profLoadQuiet(); return;
+  }
+  if(status===404){ PROF.busy = false; PROF.job = null; PROF.msg = (d && d.error) || 'ไม่พบงานนี้'; PROF.cls = 'err'; profPaint(); return; }
+  PROF.timer = setTimeout(()=>profPoll(id), 3000);   // เครือข่ายสะดุดชั่วคราว: รอแล้วถามใหม่
+}
+async function profLoadQuiet(){
+  const a = await api('GET','/api/assessment/admin/profile/state').catch(()=>({d:{}}));
+  if(a.d && a.d.ok) PROF.st = Object.assign({}, a.d, {job:null});
+  const b = await api('GET','/api/assessment/admin/profile/result').catch(()=>({d:{}}));
+  if(b.d && b.d.ok) PROF.res = b.d;
+  profPaint();
+}
+function profPaint(){
+  const box = $('asmProfRoot'); if(!box || !OV) return;
+  const st = PROF.st, P = OV.people, p = P[SEL] || P[0], fn = x=>String(x||'').split(' ')[0];
+  const head = `<h4>โปรไฟล์วิธีคิดและวิธีทำงานรายบุคคล (วิเคราะห์ด้วย AI)</h4>
+    <div class="psub">AI อ่านคำตอบทั้ง 15 ข้อของแต่ละคน แล้วสรุปว่าคำตอบเหล่านั้นสะท้อนวิธีคิดและวิธีทำงานอย่างไร โดยแยกเป็น &quot;สิ่งที่เห็นในคำตอบ&quot; กับ &quot;น่าจะหมายความว่า&quot; พร้อมข้อที่ใช้เป็นหลักฐานและระดับความมั่นใจ ใช้เตรียมคุย 1:1 เท่านั้น ไม่ใช่การตัดสินผลงาน<br>ข้อมูลที่ส่งให้ AI ไม่มีชื่อ (ใช้รหัส P1, P2…) และผลนี้เห็นได้เฉพาะ admin</div>`;
+  if(!st){ box.innerHTML = `<div class="asm-prof">${head}<div class="pmeta">กำลังโหลดสถานะ…</div></div>`; return; }
+  if(!st.provider){
+    box.innerHTML = `<div class="asm-prof">${head}<div class="asm-note warn">ยังไม่ได้ตั้งค่า AI ที่เซิร์ฟเวอร์ จึงยังกดวิเคราะห์ไม่ได้<br>ที่ Render ให้เพิ่มตัวแปร <b>ANTHROPIC_API_KEY</b> (แนะนำ ใช้ Claude คุณภาพภาษาไทยดีที่สุด มีค่าใช้จ่ายเล็กน้อยตามการใช้) หรือ <b>GROQ_API_KEY</b> (ฟรี แต่คุณภาพด้อยกว่า) แล้ว deploy ใหม่ - คีย์เก็บที่เซิร์ฟเวอร์เท่านั้น ไม่อยู่ในหน้าเว็บ</div></div>`;
+    return;
+  }
+  const byName = Object.fromEntries((st.people||[]).map(x=>[x.pmName,x]));
+  const jobStep = Object.fromEntries(((PROF.job&&PROF.job.steps)||[]).map(x=>[x.pmName,x]));
+  const rows = P.map(x=>{
+    const s = byName[x.pmName] || {}, js = jobStep[x.pmName];
+    let t, c = '';
+    if(PROF.busy && js){
+      t = js.state==='running' ? '<i class="asm-spin"></i>กำลังวิเคราะห์…' : js.state==='queued' ? 'รอคิว' : js.state==='cached' ? '✓ ใช้ผลเดิม (ข้อมูลไม่เปลี่ยน)' : js.state==='done' ? '✓ เสร็จแล้ว' : '✗ '+esc(js.error||'ไม่สำเร็จ');
+      c = js.state==='error' ? 'err' : (js.state==='done'||js.state==='cached') ? 'ok' : '';
+    } else if(!s.ready){ t = 'ยังไม่ส่งแบบประเมิน (หรือคำตอบไม่ครบ)'; c = 'warn'; }
+    else if(!s.analyzed){ t = 'ยังไม่ได้วิเคราะห์'; }
+    else if(s.stale){ t = 'วิเคราะห์เมื่อ '+esc(fmtDT(s.at))+(s.outdated ? ' · ระบบปรับวิธีเขียนให้อ่านง่ายขึ้นแล้ว ควรวิเคราะห์ใหม่' : ' · ข้อมูลเปลี่ยนหลังจากนั้น (เช่น VP ให้คะแนนใหม่) ควรวิเคราะห์ใหม่'); c = 'warn'; }
+    else { t = '✓ วิเคราะห์แล้ว '+esc(fmtDT(s.at)); c = 'ok'; }
+    return `<div class="asm-prof-row"><span class="pn">${esc(fn(x.pmName))}</span><span class="ps ${c}">${t}</span></div>`;
+  }).join('');
+  const todo = (st.people||[]).filter(x=>x.ready && (!x.analyzed || x.stale)).length;
+  const readyN = (st.people||[]).filter(x=>x.ready).length, doneN = (st.people||[]).filter(x=>x.analyzed).length;
+  const needCalls = todo + ((todo>0 || !st.team) && readyN>=2 ? 1 : 0);
+  const res = PROF.res, rp = res && res.profiles ? res.profiles : {};
+  const mine = rp[p.pmName], haveN = P.filter(x=>rp[x.pmName]).length;
+  const goLbl = readyN===0 ? 'วิเคราะห์ด้วย AI' : (doneN===0 ? `วิเคราะห์ ${readyN} คนด้วย AI` : (todo>0 ? 'วิเคราะห์ส่วนที่ยังไม่ครบ/ที่ข้อมูลเปลี่ยน' : 'วิเคราะห์ครบทุกคนแล้ว'));
+  const canGo = !PROF.busy && readyN>0 && needCalls>0;
+  let pv = '';
+  if(mine){
+    const g = mine.profile;
+    pv = `<div class="asm-prof-pv"><div class="phl">${esc(fn(p.pmName))}: ${esc(g.headline||'')}</div>${esc(g.essence||'')}
+      <ul>${(g.signatures||[]).map(x=>`<li>${esc(x.title)}<span class="pcf">ความมั่นใจ ${esc(x.confidence)}</span></li>`).join('')}</ul>
+      <div class="pmeta" style="margin-top:6px">รายละเอียดทั้งหมด (หลักฐานรายข้อ จุดแข็ง จุดที่ควรระวัง คำถามเปิดบทสนทนา 1:1) อยู่ในไฟล์ Word${mine.stale?' · ข้อมูลเปลี่ยนหลังวิเคราะห์ ควรวิเคราะห์ใหม่':''}</div></div>`;
+  }
+  const usage = `วันนี้เรียก AI ไปแล้ว ${st.used}/${st.limit} ครั้ง · ใช้ ${esc(st.providerLabel||'')}${st.provider==='groq'?' (ฟรี คุณภาพภาษาไทยอาจด้อยกว่า Claude)':''}`;
+  box.innerHTML = `<div class="asm-prof">${head}
+    <div class="pbar">
+      <button type="button" class="asm-btn" id="asmProfGo" ${canGo?'':'disabled'}>${PROF.busy?'<i class="asm-spin"></i>กำลังวิเคราะห์…':esc(goLbl)}</button>
+      ${doneN>0 ? `<button type="button" class="asm-btn ghost" id="asmProfRe" ${PROF.busy||readyN===0?'disabled':''} title="เรียก AI ใหม่ทั้งหมด (นับโควตาใหม่)">วิเคราะห์ใหม่ทั้งหมด</button>` : ''}
+      <span class="pmeta">${canGo ? 'ครั้งนี้เรียก AI '+needCalls+' ครั้ง · ' : ''}${usage}</span>
+    </div>
+    <div class="asm-prof-list">${rows}</div>
+    ${PROF.busy && PROF.job && PROF.job.team ? `<div class="pmeta" style="margin-top:4px">ภาพรวมทีม: ${PROF.job.team.state==='running'?'<i class="asm-spin"></i>กำลังวิเคราะห์…':PROF.job.team.state==='done'?'✓ เสร็จแล้ว':PROF.job.team.state==='cached'?'✓ ใช้ผลเดิม':PROF.job.team.state==='queued'?'รอคิว':esc(PROF.job.team.error||'ข้าม')}</div>` : ''}
+    <span class="asm-msg ${PROF.cls}" id="asmProfMsg" style="display:block">${esc(PROF.msg)}</span>
+    ${pv}
+    <div class="pbar" style="margin-top:10px">
+      <button type="button" class="asm-btn ghost" id="asmProfDlOne" ${mine&&!PROF.busy?'':'disabled'}>⬇ Word ของ ${esc(fn(p.pmName))}</button>
+      <button type="button" class="asm-btn ghost" id="asmProfDlAll" ${haveN>0&&!PROF.busy?'':'disabled'}>⬇ Word ทั้งทีม (${haveN} คน${res&&res.team?' + ภาพรวมทีม':''})</button>
+      <span class="pmeta" id="asmProfDlMsg"></span>
+    </div></div>`;
+  const go = $('asmProfGo'); if(go) go.onclick = ()=>profStart(false);
+  const re = $('asmProfRe'); if(re) re.onclick = ()=>profStart(true);
+  $('asmProfDlOne').onclick = ()=>downloadProfile('one');
+  $('asmProfDlAll').onclick = ()=>downloadProfile('all');
+}
+async function downloadProfile(scope){
+  const say = (cls, txt)=>{ const m = $('asmProfDlMsg'); if(m){ m.style.color = cls==='err'?'var(--critical)':cls==='good'?'var(--success)':'var(--muted)'; m.textContent = txt; } };
+  const b1 = $('asmProfDlOne'), b2 = $('asmProfDlAll'); if(b1) b1.disabled = true; if(b2) b2.disabled = true;
+  say('', 'กำลังสร้างไฟล์ Word…');
+  try{
+    const {d} = await api('GET','/api/assessment/admin/profile/result');           // ดึงผลล่าสุดจาก server เสมอ
+    if(!d || !d.ok) throw new Error((d && d.error) || 'ดึงผลวิเคราะห์ไม่สำเร็จ');
+    PROF.res = d;
+    const P = OV.people, p = P[SEL] || P[0];
+    const names = scope==='one' ? [p.pmName] : P.map(x=>x.pmName).filter(n=>d.profiles[n]);
+    if(!names.length || !d.profiles[names[0]]) throw new Error('ยังไม่มีผลวิเคราะห์ของคนที่เลือก');
+    const people = names.map(n=>{ const x = P.find(y=>y.pmName===n); return {pmName:n, scenario:x.scenario, self:x.self, oat:x.oat, items:x.items, profile:d.profiles[n].profile}; });
+    const team = (scope==='all' && people.length>1 && d.team) ? d.team.team : null;
+    const srcs = [...new Set(names.map(n=>d.profiles[n].model).filter(Boolean))];
+    const prov = d.profiles[names[0]].provider;
+    const source = (prov==='groq'?'Groq':'Claude') + (srcs.length ? ' ('+srcs.join(', ')+')' : '');
+    await loadLib('lib/docx.min.js');
+    await loadLib('lib/asm-profile.js');
+    if(document.fonts && document.fonts.ready) await document.fonts.ready.catch(()=>{});
+    const blob = await AsmProfile.build({people, team, indexes:IDX, cycle:OV.cycle, generatedAt:new Date(), source});
+    const dt = new Date(), pad = n=>String(n).padStart(2,'0');
+    const nm = scope==='one' ? String(p.pmName).trim().replace(/[\\/:*?"<>|\s]+/g,'_') : 'Team';
+    const name = 'Profile_'+nm+'_'+dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate())+'.docx';
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    profPaint(); say('good', '✓ ดาวน์โหลดแล้ว: '+name);
+  }catch(e){
+    profPaint(); say('err', (e && e.message) || 'สร้างไฟล์ไม่สำเร็จ');
+  }
 }
 /* ---------- ดาวน์โหลดสรุปเป็น Word (สร้างในเบราว์เซอร์ ข้อมูลไม่ออกนอกเครื่อง) ---------- */
 const _libP = {};
@@ -13671,9 +13641,9 @@ function renderAdmin(){
   const haveData = SRC.filter(x=>x[2] && IDX.some(i=>hasV(x[2][i]))).map(x=>x[1]);
   const rows = IDX.map(i=>{
     const o = p.oat?p.oat[i]:null, t = p.scenario?p.scenario[i]:null, s = p.self?p.self[i]:null;
-    const gt = (o!=null&&t!=null) ? Math.round((t-o)*10)/10 : null, gs = (o!=null&&s!=null) ? s-o : null;
+    const gt = (o!=null&&t!=null) ? Math.round((o-t)*10)/10 : null, gs = (o!=null&&s!=null) ? o-s : null;   // Δ = VP - ค่านั้น (+ = VP เห็นสูงกว่า)
     const av = avgAt(i), n = valsAt(i).length, part = n>0 && n<3;
-    const cell = g => g==null ? '-' : `<span class="${Math.abs(g)>=1?'gap':''}">${g>0?'+':''}${f1(g)}${Math.abs(g)>=1?' ⚠':''}</span>`;
+    const cell = g => g==null ? '-' : Math.abs(g)<1 ? `<span>${g>0?'+':''}${f1(g)}</span>` : g>0 ? `<span class="gap-up">+${f1(g)} ▲</span>` : `<span class="gap">${f1(g)} ⚠</span>`;
     const td = {oat:`<td>${f1(o)}</td>`, scn:`<td>${f1(t)}</td>`, self:`<td>${f1(s)}</td>`,
       avg:`<td><b>${f1(av)}</b>${part?'<sup title="เฉลี่ยจากค่าที่มีอยู่ ยังไม่ครบทุกแหล่ง">*</sup>':''}</td>`};
     return `<tr><td>${esc(i)}</td>${tickKeys.map(k=>td[k]).join('')}${showDT?`<td>${cell(gt)}</td>`:''}${showDS?`<td>${cell(gs)}</td>`:''}</tr>`;
@@ -13692,19 +13662,20 @@ function renderAdmin(){
       <button class="asm-chip" id="asmRefresh" title="ดึงข้อมูลล่าสุดจากที่เก็บ">↻ รีเฟรช</button>
       <span id="asmRefreshInfo" class="asm-refinfo"></span></div>
     <div id="asmDiag" class="asm-diag"></div>
-    ${OV.stale ? `<div class="asm-note warn" style="margin-bottom:10px">ดึงข้อมูลจากที่เก็บ (Make/Excel) ไม่สำเร็จ ข้อมูลที่เห็นอาจไม่ล่าสุด: ${esc(OV.stale)}</div>` : ''}
+    ${OV.stale ? `<div class="asm-note warn" style="margin-bottom:10px">ดึงข้อมูลจากที่เก็บผลไม่สำเร็จ ข้อมูลที่เห็นอาจไม่ล่าสุด: ${esc(OV.stale)}</div>` : ''}
     ${OV.storage==='local' ? '<div class="asm-note warn" style="margin-bottom:10px">ยังไม่ได้ตั้ง ASSESSMENT_MAKE_URL - ผลเก็บเฉพาะในเครื่อง server และจะหายเมื่อ redeploy</div>' : ''}
     <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px;margin-bottom:4px">${esc(p.pmName)}</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${p.submitted?'ส่งแบบประเมินเมื่อ '+esc(fmtDT(p.submittedAt)):'ยังไม่ได้ส่งแบบประเมิน'} · ${p.oat?'VP ให้คะแนนเมื่อ '+esc(fmtDT(p.oatAt)):'VP ยังไม่ได้ให้คะแนน'}</div>
     <div class="asm-dl"><button type="button" class="asm-btn ghost" id="asmDlDoc" title="สรุปผลทั้ง 5 index พร้อมกราฟเรดาร์ กราฟแท่ง ข้อสังเกต ประเด็นชวนคุย และช่องบันทึก 1:1 เป็นไฟล์ Word ที่แก้ไขได้ (ไฟล์มีเฉพาะค่าที่ติ๊กไว้ใต้กราฟ: VP / ข้อทดสอบ / ตนเอง / ค่าเฉลี่ย)">⬇ ดาวน์โหลดสรุป (Word)</button><span class="asm-dlhint" style="font-size:11.5px;color:var(--muted)">${esc(dlHint)}</span><span class="asm-msg" id="asmDlMsg"></span></div>
     <div class="asm-radar-grid"><div class="asm-radar-box">${lay.length?radarSVG(lay):'<div class="asm-note">ยังไม่มีข้อมูลให้แสดง</div>'}
       <div class="asm-legend">${sw('oat','VP ประเมิน')}${sw('scn','ผลข้อทดสอบ','border-top-style:dashed')}${sw('self','ประเมินตนเอง','border-top-style:dotted')}${sw('avg','ค่าเฉลี่ย','border-top-width:4px')}</div></div>
-    <div class="asm-radar-side">${tickKeys.length ? `<table class="asm-tbl"><tr><th>Index</th>${tickKeys.map(k=>`<th>${COLH[k]}</th>`).join('')}${showDT?'<th>Δ ข้อทดสอบ-VP</th>':''}${showDS?'<th>Δ ตนเอง-VP</th>':''}</tr>${rows}</table>`
+    <div class="asm-radar-side">${tickKeys.length ? `<table class="asm-tbl"><tr><th>Index</th>${tickKeys.map(k=>`<th>${COLH[k]}</th>`).join('')}${showDT?'<th>Δ VP-ข้อทดสอบ</th>':''}${showDS?'<th>Δ VP-ตนเอง</th>':''}</tr>${rows}</table>`
         : '<div class="asm-note">ยังไม่ได้ติ๊กค่าที่ต้องการแสดง ติ๊ก VP / ข้อทดสอบ / ตนเอง / ค่าเฉลี่ย ใต้กราฟ</div>'}
-      <div style="font-size:11.5px;color:var(--faint);margin-top:6px;line-height:1.6">${(showDT||showDS)?'⚠ = ต่างจากคะแนน VP ตั้งแต่ 1 ขึ้นไป · ':''}${avNote?esc(avNote)+' · ':''}แต่ละค่าวัดคนละแบบ ใช้ประกอบกันเป็นภาพรวม</div></div></div>
+      <div style="font-size:11.5px;color:var(--faint);margin-top:6px;line-height:1.6">${(showDT||showDS)?'Δ = VP ลบค่านั้น · ▲ เขียว = VP เห็นสูงกว่า ตั้งแต่ 1 ขึ้นไป · ⚠ แดง = VP เห็นต่ำกว่า ตั้งแต่ 1 ขึ้นไป ควรขอตัวอย่างงานจริง · ':''}${avNote?esc(avNote)+' · ':''}แต่ละค่าวัดคนละแบบ ใช้ประกอบกันเป็นภาพรวม</div></div></div>
+    <div id="asmProfRoot"></div>
     <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:12px">
       <div style="font-weight:700;font-size:14px;margin-bottom:2px">คะแนนจาก VP สำหรับ ${esc(p.pmName)}</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">ให้ 1-5 ตาม rubric (กด "ดู rubric" เพื่อเปิดเกณฑ์ของแต่ละ index) · บันทึกใหม่ได้ ระบบใช้ครั้งล่าสุดและเก็บประวัติเดิมไว้ใน Excel</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">ให้ 1-5 ตาม rubric (กด "ดู rubric" เพื่อเปิดเกณฑ์ของแต่ละ index) · บันทึกใหม่ได้ ระบบใช้ครั้งล่าสุดและเก็บประวัติเดิมไว้</div>
       ${IDX.map(i=>`<div class="asm-rate-row"><div class="n">${esc(i)}</div><div class="asm-rate-btns" data-idx="${esc(i)}">${[1,2,3,4,5].map(v=>`<button type="button" class="${RATE[i]===v?'sel':''}" data-v="${v}">${v}</button>`).join('')}</div>
         <details><summary>ดู rubric</summary>${(OV.rubric[i]||[]).map((t,k)=>`<div><b>${k+1}</b> ${esc(t)}</div>`).join('')}</details></div>`).join('')}
       <div class="asm-nav"><span class="asm-msg" id="asmRateMsg"></span><button class="asm-btn" id="asmRateSave">บันทึกคะแนน</button></div>
@@ -13712,6 +13683,7 @@ function renderAdmin(){
   $('asmAdminRoot').querySelectorAll('.asm-chip[data-i]').forEach(b=>b.onclick = ()=>{ SEL = Number(b.dataset.i); renderAdmin(); });
   $('asmRefresh').onclick = ()=>loadAdmin(true, true); paintRefresh();
   $('asmDlDoc').onclick = ()=>downloadSummary(p);
+  profPaint();
   $('asmAdminRoot').querySelectorAll('.asm-legend input').forEach(c=>c.onchange = ()=>{ SHOW[c.dataset.k] = c.checked; renderAdmin(); });
   $('asmAdminRoot').querySelectorAll('.asm-rate-btns').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick = ()=>{
     RATE[g.dataset.idx] = Number(b.dataset.v); g.querySelectorAll('button').forEach(x=>x.classList.toggle('sel', x===b)); }));
