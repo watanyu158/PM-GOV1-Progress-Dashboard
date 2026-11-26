@@ -42,6 +42,8 @@ module.exports = function registerAssessment(app, { requireAuth, normName, teamP
   // ---- ที่เก็บ ----
   let rows = [];            // แถวทุกประเภทของรอบปัจจุบัน
   let loadedAt = 0;
+  const pending = [];       // แถวที่เพิ่งบันทึกผ่าน Make แต่ที่เก็บอาจยังไม่ส่งกลับมาใน list (ที่เก็บอัปเดตช้า)
+  const PENDING_MS = 10 * 60 * 1000;
   let lastError = null;
   let lastDiag = null;      // ผลตรวจการอ่านจาก Make ครั้งล่าสุด (แสดงให้ admin ดู)
   const trialResults = new Map(); // username -> ผลทดลองล่าสุด (อยู่ใน memory เท่านั้น)
@@ -84,6 +86,15 @@ module.exports = function registerAssessment(app, { requireAuth, normName, teamP
       const arr = Array.isArray(j.rows) ? j.rows : (Array.isArray(j.data) ? j.data : []);
       const all = arr.map(normRow);
       rows = all.filter(r => r.cycle === cycle());
+      // คงแถวที่เพิ่งบันทึกไว้ชั่วคราวถ้าที่เก็บยังไม่ส่งกลับมา ไม่งั้นคะแนนที่เพิ่งบันทึกจะหายจากหน้าจอ (และค่าเฉลี่ยไม่รวม VP) จนกว่าจะรีเฟรชอีกครั้ง
+      // เทียบด้วยประเภท + ชื่อ + คะแนนทุกช่อง (ไม่เทียบเวลา เพราะที่เก็บอาจเปลี่ยนรูปแบบเวลา)
+      const sig = r => [r.type, normName(r.pmName), ...Object.values(CODE).flatMap(c => ['scn', 'self', 'oat'].map(k => r[`${c}_${k}`]))].join('|');
+      const have = new Set(rows.map(sig));
+      for (let i = pending.length - 1; i >= 0; i--) {
+        const pr = pending[i];
+        if (have.has(sig(pr.row)) || Date.now() - pr.t > PENDING_MS || pr.row.cycle !== cycle()) pending.splice(i, 1);
+        else rows.push(pr.row);
+      }
       const byType = {}; rows.forEach(r => { byType[r.type || '?'] = (byType[r.type || '?'] || 0) + 1; });
       lastDiag = { at: Date.now(), rawCount: arr.length, kept: rows.length, byType,
         cycles: [...new Set(all.map(r => r.cycle))].slice(0, 6), keys: arr[0] ? Object.keys((arr[0] && arr[0].values) || arr[0]).slice(0, 8) : [] };
@@ -93,7 +104,7 @@ module.exports = function registerAssessment(app, { requireAuth, normName, teamP
   }
   async function appendRow(row) {
     if (MAKE_URL) await makeCall({ action: 'append', row });
-    rows.push(normRow(row)); saveLocal();
+    const nr = normRow(row); rows.push(nr); if (MAKE_URL) pending.push({ row: nr, t: Date.now() }); saveLocal();
   }
 
   const cur = () => rows.filter(r => r.cycle === cycle());
