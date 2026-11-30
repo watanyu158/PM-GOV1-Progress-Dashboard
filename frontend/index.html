@@ -868,6 +868,26 @@
   .c-hm-t em.late{color:var(--warning);font-weight:600;}
   .c-hm-row{display:flex;gap:2px;margin-top:0;}
   .c-hm-row .ph-tc{flex:1 1 0;min-width:0;padding:2px 0;font-size:8.5px;border-radius:4px;}
+  /* Super Fast แยกคลาส (s) ออกจาก Fast (f) แล้ว - การ์ดอื่นนอก Project Health ยังแสดงสีเดิมเหมือน Fast */
+  .ph-h.s,.ph-tc.s{background:var(--teal-tint);color:var(--teal);border-color:#C3D5C9;}
+  .pht-stack i.s,.pht-leg i.s{background:#86AFA0;}
+  /* การ์ด Project Health: สีสถานะไล่จากแดงเข้ม (Critical) ถึงน้ำเงินเข้ม (Super Fast) ให้แยกกันชัดทุกสถานะ (OAT 30 พ.ย. 69)
+     ค่าสีต้องตรงกับ PH_CARD_COLOR ในสคริปต์ (โดนัท) */
+  #panel-projectHealth{--hl-c:#B71C1C;--hl-w:#E65100;--hl-n:#2E7D32;--hl-f:#0277BD;--hl-s:#1A237E;}
+  #panel-projectHealth .ph-h.c,#panel-projectHealth .ph-tc.c{background:var(--hl-c);color:#fff;border-color:transparent;}
+  #panel-projectHealth .ph-h.w,#panel-projectHealth .ph-tc.w{background:var(--hl-w);color:#fff;border-color:transparent;}
+  #panel-projectHealth .ph-h.n,#panel-projectHealth .ph-tc.n{background:var(--hl-n);color:#fff;border-color:transparent;}
+  #panel-projectHealth .ph-h.f,#panel-projectHealth .ph-tc.f{background:var(--hl-f);color:#fff;border-color:transparent;}
+  #panel-projectHealth .ph-h.s,#panel-projectHealth .ph-tc.s{background:var(--hl-s);color:#fff;border-color:transparent;}
+  #panel-projectHealth .pht-stack i.c,#panel-projectHealth .pht-leg i.c{background:var(--hl-c);}
+  #panel-projectHealth .pht-stack i.w,#panel-projectHealth .pht-leg i.w{background:var(--hl-w);}
+  #panel-projectHealth .pht-stack i.n,#panel-projectHealth .pht-leg i.n{background:var(--hl-n);}
+  #panel-projectHealth .pht-stack i.f,#panel-projectHealth .pht-leg i.f{background:var(--hl-f);}
+  #panel-projectHealth .pht-stack i.s,#panel-projectHealth .pht-leg i.s{background:var(--hl-s);}
+  #panel-projectHealth .pht-col b.c{color:var(--hl-c);}
+  #panel-projectHealth .pht-col b.w{color:var(--hl-w);}
+  #panel-projectHealth .phw-dot.crit,#panel-projectHealth .ph-hb.crit{background:var(--hl-c);}
+  #panel-projectHealth .phw-dot.warn,#panel-projectHealth .ph-hb.warn{background:var(--hl-w);}
   .c-hm-row .ph-tc i{font-size:8px;}
 
   /* แถบความคืบหน้าการวางบิล - ให้เห็นภาพรวมก่อนอ่านตัวเลข */
@@ -3835,6 +3855,13 @@ function renderDonut(list){
 
   const cx=74, cy=74, r=52, w=19;
   let a = -90;
+  // สีโดนัทแยกทุกสถานะ (เดิม Normal / Fast / Super Fast ใช้เขียวเดียวกันจนแยกไม่ออก) - ค่าสีตรงกับ CSS ของการ์ดนี้
+  const PH_CARD_COLOR = { critical:'#B71C1C', warning:'#E65100', normal:'#2E7D32', fast:'#0277BD', superfast:'#1A237E', neutral:'#9E9E9E' };
+  const phCardKey = h => { const s = String(h||'').toLowerCase();
+    return s.includes('critical') || s.includes('delay') ? 'critical' : s.includes('warn') ? 'warning'
+      : s.includes('super') ? 'superfast' : s.includes('fast') ? 'fast'
+      : s.includes('normal') || s.includes('track') || s.includes('good') ? 'normal' : 'neutral'; };
+  const phCardColor = l => PH_CARD_COLOR[phCardKey(l)];
   const segs = es.map(e=>{ const s=a; a += (e.n/total)*360; return {...e, s, e2:a}; });
   const pol = (deg,rr)=>[cx+rr*Math.cos(deg*Math.PI/180), cy+rr*Math.sin(deg*Math.PI/180)];
 
@@ -3844,16 +3871,16 @@ function renderDonut(list){
       const span = s.e2 - s.s;
       if (span <= 0.01) return '';
       if (span >= 359.9)
-        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${H.color(s.c)}" stroke-width="${w}"/>`;
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${phCardColor(s.l)}" stroke-width="${w}"/>`;
       const [x1,y1]=pol(s.s,r), [x2,y2]=pol(s.e2,r);
-      return `<path d="M ${x1} ${y1} A ${r} ${r} 0 ${span>180?1:0} 1 ${x2} ${y2}" fill="none" stroke="${H.color(s.c)}" stroke-width="${w}"/>`;
+      return `<path d="M ${x1} ${y1} A ${r} ${r} 0 ${span>180?1:0} 1 ${x2} ${y2}" fill="none" stroke="${phCardColor(s.l)}" stroke-width="${w}"/>`;
     }).join('') +
     `<text x="${cx}" y="${cy-2}" text-anchor="middle" fill="#16203A" font-family="Plus Jakarta Sans" font-size="25" font-weight="800">${list.length}</text>
      <text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#98A3BC" font-family="Inter" font-size="10">โครงการ</text>`;
 
   document.getElementById('legend').innerHTML = es.map(e=>`
     <div class="lg">
-      <span class="sw" style="background:${H.color(e.c)}"></span>${e.l}
+      <span class="sw" style="background:${phCardColor(e.l)}"></span>${e.l}
       <span class="n">${e.n}</span><span class="p">${((e.n/total)*100).toFixed(0)}%</span>
     </div>`).join('') || `<div class="lg">ไม่มีข้อมูล</div>`;
 }
@@ -6998,7 +7025,7 @@ const PH_HEALTH = [
   { k:'Warning',         rgb:[255,214,88],  sev:2, cls:'w', sh:'Warn' },
   { k:'Normal',          rgb:[163,255,172], sev:1, cls:'n', sh:'Norm' },
   { k:'Fast',            rgb:[198,201,255], sev:0, cls:'f', sh:'Fast' },
-  { k:'Super Fast',      rgb:[41,171,226],  sev:0, cls:'f', sh:'SF' },
+  { k:'Super Fast',      rgb:[41,171,226],  sev:0, cls:'s', sh:'SF' },
   { k:'Contract Closed', rgb:[200,200,200], sev:null, cls:'x', sh:'ปิด' },
 ];
 const PH_HMAP = Object.fromEntries(PH_HEALTH.map(h => [h.k, h]));
@@ -7184,20 +7211,25 @@ function renderPhtMonthly(list){
   const trend = `<div class="pht-trend">${cnt.map(x => {
     const bad = x.c.Critical + x.c.Warning;
     return `<div class="pht-col" title="${phYmLabel(x.ym)}: Critical ${x.c.Critical} · Warning ${x.c.Warning} · Normal ${x.c.Normal} · Fast ${x.c.Fast} · Super Fast ${x.c['Super Fast']}">
-      <div class="pht-bar"><b class="${x.c.Critical ? 'c' : bad ? 'w' : ''}">${bad || ''}</b><div class="pht-stack" style="height:calc((100% - 16px) * ${(x.tot/maxTot).toFixed(3)})">${seg(x.c.Critical,'c')}${seg(x.c.Warning,'w')}${seg(x.c.Normal,'n')}${seg(x.c.Fast + x.c['Super Fast'],'f')}</div></div>
+      <div class="pht-bar"><b class="${x.c.Critical ? 'c' : bad ? 'w' : ''}">${bad || ''}</b><div class="pht-stack" style="height:calc((100% - 16px) * ${(x.tot/maxTot).toFixed(3)})">${seg(x.c.Critical,'c')}${seg(x.c.Warning,'w')}${seg(x.c.Normal,'n')}${seg(x.c.Fast,'f')}${seg(x.c['Super Fast'],'s')}</div></div>
       <span>${PH_TH[x.ym % 100]}</span>
     </div>`; }).join('')}</div>
-    <div class="pht-leg"><span><i class="c"></i>Critical</span><span><i class="w"></i>Warning</span><span><i class="n"></i>Normal</span><span><i class="f"></i>Fast / Super Fast</span><span class="pht-legn">ตัวเลขบนแท่ง = จำนวนโครงการที่เป็น Critical หรือ Warning ในเดือนนั้น</span></div>`;
+    <div class="pht-leg"><span><i class="c"></i>Critical</span><span><i class="w"></i>Warning</span><span><i class="n"></i>Normal</span><span><i class="f"></i>Fast</span><span><i class="s"></i>Super Fast</span><span class="pht-legn">ตัวเลขบนแท่ง = จำนวนโครงการที่เป็น Critical หรือ Warning ในเดือนนั้น</span></div>`;
 
   // ตารางสุขภาพรายเดือนทุกโครงการ (พับไว้) - เรียงสถานะเดือนล่าสุดที่หนักสุดขึ้นก่อน
   const sevE = r => { const h = phtAt(r.code, E); return h ? PH_HMAP[h].sev : -1; };
   const heatRows = rows.filter(r => win.some(ym => phtAt(r.code, ym)))
     .sort((a, b) => sevE(b) - sevE(a) || pmKey(a.pm).localeCompare(pmKey(b.pm)) || String(a.name).localeCompare(String(b.name)));
-  const heat = `<details class="pht-more"><summary>ดูสุขภาพรายเดือนทุกโครงการ (${heatRows.length} โครงการ · ${phYmLabel(win[0])} – ${phYmLabel(E)})</summary>
-    <div class="pht-scroll"><table class="pht-heat"><thead><tr><th>โครงการ</th><th>PM</th>${win.map(ym => `<th class="m">${PH_TH[ym % 100]}</th>`).join('')}</tr></thead>
-    <tbody>${heatRows.map(r => `<tr class="${/closed/i.test(r.status || '') || r.archived ? 'done' : ''}">
+  // ตารางนี้แสดง 6 เดือนย้อนหลังนับถึงเดือนปัจจุบันเสมอ (OAT 30 พ.ย. 69: ให้เห็น มิ.ย.-พ.ย.) ไม่ผูกกับเดือนที่เริ่มติดตามรายสัปดาห์
+  // เดือนที่ PMS ยังไม่มีค่า (เช่นต้นเดือนก่อนอัปโหลดไฟล์ใหม่) แสดงเป็นช่องว่าง "–"
+  const heatWin = phtWindow(phtNowYm(), 6);
+  const heatTblRows = rows.filter(r => heatWin.some(ym => phtAt(r.code, ym)))
+    .sort((a, b) => sevE(b) - sevE(a) || pmKey(a.pm).localeCompare(pmKey(b.pm)) || String(a.name).localeCompare(String(b.name)));
+  const heat = `<details class="pht-more"><summary>ดูสุขภาพรายเดือนทุกโครงการ (${heatTblRows.length} โครงการ · ${phYmLabel(heatWin[0])} – ${phYmLabel(heatWin[heatWin.length - 1])})</summary>
+    <div class="pht-scroll"><table class="pht-heat"><thead><tr><th>โครงการ</th><th>PM</th>${heatWin.map(ym => `<th class="m">${PH_TH[ym % 100]}</th>`).join('')}</tr></thead>
+    <tbody>${heatTblRows.map(r => `<tr class="${/closed/i.test(r.status || '') || r.archived ? 'done' : ''}">
       <td><b>${r.name || r.code}</b><span class="ph-wc">${r.code}${r.status ? ` · ${r.status}` : ''}</span></td><td class="pm">${pmKey(r.pm)}</td>
-      ${win.map(ym => { const h = phtAt(r.code, ym); return `<td class="m"><span class="ph-tc ${h ? PH_HMAP[h].cls : 'z'}" title="${phYmLabel(ym)}: ${h || 'ไม่มีสถานะ'}">${h ? PH_HMAP[h].sh : '–'}</span></td>`; }).join('')}
+      ${heatWin.map(ym => { const h = phtAt(r.code, ym); return `<td class="m"><span class="ph-tc ${h ? PH_HMAP[h].cls : 'z'}" title="${phYmLabel(ym)}: ${h || 'ไม่มีสถานะ'}">${h ? PH_HMAP[h].sh : '–'}</span></td>`; }).join('')}
     </tr>`).join('')}</tbody></table></div></details>`;
 
   el.innerHTML = `<div class="pht">
