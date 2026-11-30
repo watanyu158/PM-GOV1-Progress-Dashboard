@@ -5465,6 +5465,11 @@ function renderDataFreshness(list){
 // ตรวจสอบแล้วว่าตรงกับแผนรับรู้รายได้จริงทุกเดือน และรวมกันได้ 100% = Selling Price พอดีทุกโครงการ
 const RP_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const RP_MONTH_TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+// ส่วนต่าง pp แบบมีเครื่องหมาย: ใส่ + / - เฉพาะเมื่อค่าที่แสดง (ทศนิยม 1 ตำแหน่ง) ไม่เป็น 0 - ค่าที่ปัดแล้วเป็น 0 แสดง "0.0pp"
+// OAT 30 พ.ย. 69: Sectoral CERT ขึ้น -0.0pp ทั้งที่งานตรงแผนพอดี (แผนสะสม 97.87 แต่คอมพิวเตอร์บวกทศนิยมได้ 97.87000000000002)
+function rpSignedPP(v){ const s = Math.abs(v).toFixed(1); return s === '0.0' ? '0.0pp' : `${v > 0 ? '+' : '-'}${s}pp`; }
+// ตัดเศษจากการบวกทศนิยมหลายตัว (97.87000000000002 -> 97.87) ไม่ให้งานที่ตรงแผนพอดีกลายเป็นติดลบเล็กน้อย
+const rpClean = v => Math.round(v * 1e6) / 1e6;
 // ปัดตัวเลข % ที่แนะนำให้เป็น 2 ตำแหน่ง โดย "บังคับให้ผลรวมเท่ากับเป้าเป๊ะ" เสมอ
 // ปัญหาที่แก้: ถ้าปัดแต่ละตัวอิสระ เช่น 1.3333 x3 -> 1.33 x3 = 3.99 (ควรได้ 4.00) ผลรวมจะขาด/เกิน
 // ทำให้เอาไปกรอกจริงแล้วยอดไม่ครบ 100% วิธีแก้: ปัดปกติก่อน แล้วโยนเศษที่เหลือไปที่ตัวที่มีค่ามากสุด
@@ -5611,8 +5616,8 @@ function renderRevenuePlan(list){
   const elapsedFrac = today2.getDate() / dInMonth;
   const lastWeek = dLeft < 7;          // 7 วันสุดท้ายของเดือน (รวมวันนี้)
   items.forEach(x => {
-    x.cPrev = x.bfPct + x.monthPct.slice(0, nowM).reduce((s,v)=>s+v,0);   // แผนสะสมถึงสิ้นเดือนก่อน (= รับรู้ไปแล้ว)
-    x.planCum = x.cPrev + x.monthPct[nowM];                                 // แผนสะสมถึงสิ้นเดือนนี้
+    x.cPrev = rpClean(x.bfPct + x.monthPct.slice(0, nowM).reduce((s,v)=>s+v,0));   // แผนสะสมถึงสิ้นเดือนก่อน (= รับรู้ไปแล้ว)
+    x.planCum = rpClean(x.cPrev + x.monthPct[nowM]);                                 // แผนสะสมถึงสิ้นเดือนนี้
     x.expNow = x.cPrev + x.monthPct[nowM] * elapsedFrac;                     // ณ วันนี้ควรอยู่ราว
     x.gapNow = x.pmsCur - x.expNow;
     // สัปดาห์สุดท้าย: คาดว่าสิ้นเดือนงานถึงเท่าไหร่จากความเร็ว 4 สัปดาห์ล่าสุด (ต่อจากค่าล่าสุดที่บันทึกถึงวันสิ้นเดือน)
@@ -5726,7 +5731,7 @@ function renderRevenuePlan(list){
     }).join('');
     return `<tr>
       <td class="rp-name">${x.name} <span class="code-tag">#${x.code}</span>${x.closedTag?` <span class="rr-rt">${x.closedTag}</span>`:''}
-        <div class="rp-name-sub">Selling ${compact(x.selling)} · แผนสะสมถึงสิ้นเดือนนี้ ${planCum.toFixed(1)}% · ณ วันนี้ควรอยู่ราว ${x.expNow.toFixed(1)}% · ทำจริง ${x.pmsCur.toFixed(1)}% <span class="ov-d ${gapCls}" style="font-size:9.5px;padding:1px 6px" title="ทำจริงเทียบกับที่ควรอยู่ ณ วันนี้">${gap>0?'+':''}${gap.toFixed(1)}pp</span></div>
+        <div class="rp-name-sub">Selling ${compact(x.selling)} · แผนสะสมถึงสิ้นเดือนนี้ ${planCum.toFixed(1)}% · ณ วันนี้ควรอยู่ราว ${x.expNow.toFixed(1)}% · ทำจริง ${x.pmsCur.toFixed(1)}% <span class="ov-d ${gapCls}" style="font-size:9.5px;padding:1px 6px" title="ทำจริงเทียบกับที่ควรอยู่ ณ วันนี้">${rpSignedPP(gap)}</span></div>
       </td>
       ${x.bfPct>0?`<td class="rp-cell bf" title="รับรู้ก่อนปี 2026 · ${x.bfPct.toFixed(2)}%"><div class="rp-baht">${compact(x.selling*x.bfPct/100)}</div><div class="rp-pct">${x.bfPct.toFixed(0)}%</div></td>`:'<td class="rp-cell bf"><span class="rp-dash">-</span></td>'}
       ${cells}
@@ -5954,7 +5959,7 @@ function renderRevenuePlan(list){
         </details>`;
       }
       return `<div class="rp-month-i ${st.cls}">
-        <div class="rp-month-n"><b>${x.name}</b> <span class="code-tag">#${x.code}</span> <span class="rp-badge rp-badge-${st.cls}">${st.icon} ${st.label}${x.st==='notstarted'?'' : x.st==='inprogress' ? ` อีก ${Math.abs(x.gap).toFixed(1)}pp` : (x.st==='behind' && !lastWeek) ? ` ${x.gapNow.toFixed(1)}pp` : ` ${x.gap>0?'+':''}${x.gap.toFixed(1)}pp`}</span></div>
+        <div class="rp-month-n"><b>${x.name}</b> <span class="code-tag">#${x.code}</span> <span class="rp-badge rp-badge-${st.cls}">${st.icon} ${st.label}${x.st==='notstarted'?'' : x.st==='inprogress' ? ` อีก ${Math.abs(x.gap).toFixed(1)}pp` : (x.st==='behind' && !lastWeek) ? ` ${rpSignedPP(x.gapNow)}` : ` ${rpSignedPP(x.gap)}`}</span></div>
         <div class="rp-month-d">
           <span class="rp-month-b">${thb(x.thisBaht)}</span> <span class="rp-month-p">(${x.thisPct.toFixed(2)}% ของสัญญา)</span>
           <div class="rp-month-msg ${st.cls}">${st.icon} ${msg}</div>
