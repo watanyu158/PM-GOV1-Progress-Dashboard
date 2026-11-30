@@ -873,9 +873,10 @@
   .pht-stack i.s,.pht-leg i.s{background:#86AFA0;}
   /* การ์ด Project Health: สีสถานะไล่จากแดงเข้ม (Critical) ถึงน้ำเงินเข้ม (Super Fast) ให้แยกกันชัดทุกสถานะ (OAT 30 พ.ย. 69)
      ค่าสีต้องตรงกับ PH_CARD_COLOR ในสคริปต์ (โดนัท) */
-  #panel-projectHealth{--hl-c:#B71C1C;--hl-w:#E65100;--hl-n:#2E7D32;--hl-f:#0277BD;--hl-s:#1A237E;}
+  /* Warning = เหลือง (OAT 30 พ.ย. 69) - พื้นเหลืองใช้ตัวอักษรสีเข้ม และตัวเลขบนแท่งใช้เหลืองเข้ม (--hl-wt) ให้อ่านออกบนพื้นสว่าง */
+  #panel-projectHealth{--hl-c:#B71C1C;--hl-w:#FBC02D;--hl-wt:#A67C00;--hl-n:#2E7D32;--hl-f:#0277BD;--hl-s:#1A237E;}
   #panel-projectHealth .ph-h.c,#panel-projectHealth .ph-tc.c{background:var(--hl-c);color:#fff;border-color:transparent;}
-  #panel-projectHealth .ph-h.w,#panel-projectHealth .ph-tc.w{background:var(--hl-w);color:#fff;border-color:transparent;}
+  #panel-projectHealth .ph-h.w,#panel-projectHealth .ph-tc.w{background:var(--hl-w);color:#3A2E00;border-color:transparent;}
   #panel-projectHealth .ph-h.n,#panel-projectHealth .ph-tc.n{background:var(--hl-n);color:#fff;border-color:transparent;}
   #panel-projectHealth .ph-h.f,#panel-projectHealth .ph-tc.f{background:var(--hl-f);color:#fff;border-color:transparent;}
   #panel-projectHealth .ph-h.s,#panel-projectHealth .ph-tc.s{background:var(--hl-s);color:#fff;border-color:transparent;}
@@ -885,9 +886,10 @@
   #panel-projectHealth .pht-stack i.f,#panel-projectHealth .pht-leg i.f{background:var(--hl-f);}
   #panel-projectHealth .pht-stack i.s,#panel-projectHealth .pht-leg i.s{background:var(--hl-s);}
   #panel-projectHealth .pht-col b.c{color:var(--hl-c);}
-  #panel-projectHealth .pht-col b.w{color:var(--hl-w);}
+  #panel-projectHealth .pht-col b.w{color:var(--hl-wt);}
   #panel-projectHealth .phw-dot.crit,#panel-projectHealth .ph-hb.crit{background:var(--hl-c);}
   #panel-projectHealth .phw-dot.warn,#panel-projectHealth .ph-hb.warn{background:var(--hl-w);}
+  #panel-projectHealth .ph-hb.warn{color:#3A2E00;}
   .c-hm-row .ph-tc i{font-size:8px;}
 
   /* แถบความคืบหน้าการวางบิล - ให้เห็นภาพรวมก่อนอ่านตัวเลข */
@@ -3856,7 +3858,7 @@ function renderDonut(list){
   const cx=74, cy=74, r=52, w=19;
   let a = -90;
   // สีโดนัทแยกทุกสถานะ (เดิม Normal / Fast / Super Fast ใช้เขียวเดียวกันจนแยกไม่ออก) - ค่าสีตรงกับ CSS ของการ์ดนี้
-  const PH_CARD_COLOR = { critical:'#B71C1C', warning:'#E65100', normal:'#2E7D32', fast:'#0277BD', superfast:'#1A237E', neutral:'#9E9E9E' };
+  const PH_CARD_COLOR = { critical:'#B71C1C', warning:'#FBC02D', normal:'#2E7D32', fast:'#0277BD', superfast:'#1A237E', neutral:'#9E9E9E' };
   const phCardKey = h => { const s = String(h||'').toLowerCase();
     return s.includes('critical') || s.includes('delay') ? 'critical' : s.includes('warn') ? 'warning'
       : s.includes('super') ? 'superfast' : s.includes('fast') ? 'fast'
