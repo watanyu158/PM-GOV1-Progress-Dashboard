@@ -7222,9 +7222,13 @@ function renderPhtMonthly(list){
   const sevE = r => { const h = phtAt(r.code, E); return h ? PH_HMAP[h].sev : -1; };
   const heatRows = rows.filter(r => win.some(ym => phtAt(r.code, ym)))
     .sort((a, b) => sevE(b) - sevE(a) || pmKey(a.pm).localeCompare(pmKey(b.pm)) || String(a.name).localeCompare(String(b.name)));
-  // ตารางนี้แสดง 6 เดือนย้อนหลังนับถึงเดือนปัจจุบันเสมอ (OAT 30 พ.ย. 69: ให้เห็น มิ.ย.-พ.ย.) ไม่ผูกกับเดือนที่เริ่มติดตามรายสัปดาห์
-  // เดือนที่ PMS ยังไม่มีค่า (เช่นต้นเดือนก่อนอัปโหลดไฟล์ใหม่) แสดงเป็นช่องว่าง "–"
-  const heatWin = phtWindow(phtNowYm(), 6);
+  // ตารางนี้เริ่มที่ มิ.ย. 69 เสมอ แล้วยาวต่อไปจนถึงเดือนปัจจุบัน (OAT 1 ธ.ค. 69: ต้องเห็น มิ.ย. - เดิมนับ 6 เดือนย้อนหลัง
+  // พอเข้า ธ.ค. ตารางเลื่อนไปเริ่ม ก.ค.) · ไม่ผูกกับเดือนที่เริ่มติดตามรายสัปดาห์ (PHT_TRACK_START)
+  // ถ้ายาวเกิน 12 เดือนจะแสดง 12 เดือนล่าสุด กันตารางกว้างเกินจอ · เดือนที่ PMS ยังไม่มีค่าแสดงเป็น "–"
+  const PHT_HEAT_START = 202606;
+  let heatWin = [];
+  for (let ym = phtNowYm(); ym >= PHT_HEAT_START && heatWin.length < 12; ym = phPrevYm(ym)) heatWin.unshift(ym);
+  if (!heatWin.length) heatWin = phtWindow(phtNowYm(), 6);
   const heatTblRows = rows.filter(r => heatWin.some(ym => phtAt(r.code, ym)))
     .sort((a, b) => sevE(b) - sevE(a) || pmKey(a.pm).localeCompare(pmKey(b.pm)) || String(a.name).localeCompare(String(b.name)));
   const heat = `<details class="pht-more"><summary>ดูสุขภาพรายเดือนทุกโครงการ (${heatTblRows.length} โครงการ · ${phYmLabel(heatWin[0])} – ${phYmLabel(heatWin[heatWin.length - 1])})</summary>
