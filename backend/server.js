@@ -1048,11 +1048,23 @@ function parseEvmSheets(wb, knownProjectCodes) {
 function parsePaymentW(wb) {
   const sheetName = wb.SheetNames.find(n => n.trim().toUpperCase() === 'PAYMENTW');
   if (!sheetName) return { rows: [], sheetName: null };
-  const ws = wb.Sheets[sheetName];
+  return { rows: parsePaymentBlocks(wb.Sheets[sheetName]), sheetName };
+}
+
+// ชีต "Project Closed" (OAT สร้างเอง ธ.ค. 69): ข้อมูลการเงินชุดสุดท้ายของโครงการที่บัญชีเอาออกจาก PaymentW แล้ว
+// คอลัมน์เหมือน PaymentW ทุกช่อง (หัวตารางอยู่แถว 1 ไม่มีแถว "As Of") - ใช้ตัวแกะเดียวกัน
+// กติกาของ OAT: โครงการอยู่ที่ใดที่หนึ่ง ยังอยู่ใน PaymentW ก็ใช้ PaymentW · ถูกเอาออกเมื่อไหร่ OAT ย้ายมาไว้ชีตนี้
+function parseProjectClosed(wb) {
+  const sheetName = wb.SheetNames.find(n => n.trim().toUpperCase().replace(/\s+/g, ' ') === 'PROJECT CLOSED');
+  if (!sheetName) return { rows: [], sheetName: null };
+  return { rows: parsePaymentBlocks(wb.Sheets[sheetName]), sheetName };
+}
+
+function parsePaymentBlocks(ws) {
   const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: null, dateNF: 'yyyy-mm-dd' });
 
   const hIdx = aoa.findIndex(r => Array.isArray(r) && r.includes('Project Code'));
-  if (hIdx < 0) return { rows: [], sheetName };
+  if (hIdx < 0) return [];
   const dataRows = aoa.slice(hIdx + 1);
 
   const projects = [];
@@ -1078,7 +1090,7 @@ function parsePaymentW(wb) {
       });
     }
   }
-  return { rows: projects, sheetName };
+  return projects;
 }
 
 // --- แกะไฟล์ Excel: sheet "PaymentM" เฉพาะตาราง PO (ฝั่งขวา คอลัมน์ T เป็นต้นไป) ---
@@ -1282,6 +1294,7 @@ app.post('/api/webhook/excel', upload.single('file'), (req, res) => {
       const { rows, sheetName } = safeParse('Progress1', () => parseProgressSheet(wb), { rows: [], sheetName: null });
       const { rows: revenue, sheetName: revenueSheetName } = safeParse('Revenue', () => parseRevenueSheet(wb), { rows: [], sheetName: null });
       const { rows: paymentW, sheetName: paymentWSheetName } = safeParse('PaymentW', () => parsePaymentW(wb), { rows: [], sheetName: null });
+      const { rows: closedPay, sheetName: closedSheetName } = safeParse('Project Closed', () => parseProjectClosed(wb), { rows: [], sheetName: null });
       const { rows: po, sheetName: poSheetName } = safeParse('PaymentM/PO', () => parsePaymentMPO(wb), { rows: [], sheetName: null });
       const { rows: stock, sheetName: stockSheetName } = safeParse('Stock Movement', () => parseStockMovement(wb), { rows: [], sheetName: null });
       const { rows: stockSummary, sheetName: stockSummarySheetName } = safeParse('SumStockM', () => parseSumStockM(wb), { rows: [], sheetName: null });
@@ -1310,6 +1323,12 @@ app.post('/api/webhook/excel', upload.single('file'), (req, res) => {
 
       // ล็อกทั้ง 5 ชุดข้อมูลนี้ให้เหลือแค่ทีม PM-GOV1 (5 คน) เสมอ - sheet ต้นทางเป็นข้อมูลทั้งบริษัท/ทั้งบริษัทย้อนหลัง
       const paymentWTeam = paymentW.filter(p => inTeam(p.pm));
+      // โครงการที่ปิดแล้ว: ใช้เฉพาะรหัสที่ไม่อยู่ใน PaymentW (ถ้ายังอยู่ทั้งสองที่ ถือ PaymentW เพราะเป็นรายงานล่าสุดของบัญชี)
+      const payCodes = new Set(paymentWTeam.map(p => p.projectCode));
+      const closedTeamAll = closedPay.filter(p => inTeam(p.pm));
+      const closedTeam = [];
+      closedTeamAll.forEach(p => { if (!payCodes.has(p.projectCode)) { payCodes.add(p.projectCode); closedTeam.push(p); } });
+      const closedDup = closedTeamAll.length - closedTeam.length;
       const poTeam = po.filter(p => inTeam(p.pm));
       if (po.length && !poTeam.length) {
         const noPm = po.filter(p => !p.pm).length;
@@ -1337,9 +1356,11 @@ app.post('/api/webhook/excel', upload.single('file'), (req, res) => {
       // เก็บข้อมูลทุกชุดเข้าคลังสะสม แล้วต่อท้ายด้วยโครงการที่หายจากไฟล์นี้ (ถูกลบออกเมื่อโครงการปิดจบ)
       // ทำหลังกรองทีมแล้ว เพื่อให้คลังมีแต่โครงการของทีมนี้เท่านั้น
       const syncedAt = new Date().toISOString();
+      // ข้อมูลปิดโครงการเข้าคลังด้วย (คลังจะเก็บชุดสุดท้ายนี้ และไม่ดึงข้อมูลคลังชุดเก่ามาทับ)
       const fromArchive = mergeProjectArchive(
-        { rows, paymentW: paymentWTeam, revenue, projectInfo: projectInfoTeam }, syncedAt);
-      const paymentWAll = [...paymentWTeam, ...fromArchive.paymentW];
+        { rows, paymentW: [...paymentWTeam, ...closedTeam], revenue, projectInfo: projectInfoTeam }, syncedAt);
+      // ป้าย closedSheet ใส่ในสำเนา ไม่ให้ติดไปกับตัวที่เก็บในคลัง
+      const paymentWAll = [...paymentWTeam, ...closedTeam.map(p => ({ ...p, closedSheet: true })), ...fromArchive.paymentW];
       const rowsAll = [...rows, ...fromArchive.rows];
       const revenueAll = [...revenue, ...fromArchive.revenue];
       const projectInfoTeamAll = [...projectInfoTeam, ...fromArchive.projectInfo];
@@ -1371,6 +1392,7 @@ app.post('/api/webhook/excel', upload.single('file'), (req, res) => {
         revenuePreview: revenue[0] ? JSON.stringify(revenue[0]).slice(0, 500) : null,
       };
       console.log(`✓ PM-GOV1 webhook: parsed ${rows.length} rows from "${sheetName}", ${revenue.length} revenue rows from "${revenueSheetName || '(not found)'}"`);
+      if (closedSheetName) console.log(`  + โครงการปิดแล้ว ${closedPay.length}→${closedTeamAll.length} (team) from "${closedSheetName}" · ใช้ ${closedTeam.length}${closedDup ? ` · ข้าม ${closedDup} ที่ยังอยู่ใน PaymentW` : ''}`);
       console.log(`  + PaymentW ${paymentW.length}→${paymentWTeam.length} (team) from "${paymentWSheetName || '(not found)'}", PO ${po.length}→${poTeam.length} (team) from "${poSheetName || '(not found)'}", Stock ${stock.length}→${stockTeam.length} (team) from "${stockSheetName || '(not found)'}", StockSummary ${stockSummary.length}→${stockSummaryTeam.length} (team) from "${stockSummarySheetName || '(not found)'}" (${req.file.buffer.length} bytes)`);
       console.log(`  + Project Info ${projectInfo.length}→${projectInfoTeam.length} (team) from "${projectInfoSheetName || '(not found)'}"`);
       console.log(`  + EVM sheets found: ${Object.keys(evm).length} (${Object.keys(evm).join(', ') || 'none'})`);
@@ -1398,7 +1420,7 @@ app.post('/api/webhook/excel', upload.single('file'), (req, res) => {
       }
 
       if (failed.length) console.error(`⚠ sync สำเร็จบางส่วน - sheet ที่อ่านไม่ได้: ${failed.join(', ')}`);
-      return res.json({ ok: true, mode: 'file', sheet: sheetName, count: rows.length, revenueSheet: revenueSheetName, revenueCount: revenue.length, paymentWCount: paymentWTeam.length, paymentWFromArchiveCount: fromArchive.paymentW.length, archivedProjectCount: fromArchive.codes.length, poCount: poTeam.length, stockCount: stockTeam.length, stockSummaryCount: stockSummaryTeam.length, projectInfoCount: projectInfoTeam.length, projectPlanCount: projectPlan.length, projectHealthCount: projectHealthTab ? projectHealthTab.rows.filter(r => !r.archived).length : 0, failedSheets: failed, updatedAt: latestData.updatedAt });
+      return res.json({ ok: true, mode: 'file', sheet: sheetName, count: rows.length, revenueSheet: revenueSheetName, revenueCount: revenue.length, paymentWCount: paymentWTeam.length, projectClosedCount: closedTeam.length, projectClosedSkipped: closedDup, paymentWFromArchiveCount: fromArchive.paymentW.length, archivedProjectCount: fromArchive.codes.length, poCount: poTeam.length, stockCount: stockTeam.length, stockSummaryCount: stockSummaryTeam.length, projectInfoCount: projectInfoTeam.length, projectPlanCount: projectPlan.length, projectHealthCount: projectHealthTab ? projectHealthTab.rows.filter(r => !r.archived).length : 0, failedSheets: failed, updatedAt: latestData.updatedAt });
     }
 
     // ทางสำรอง: body เป็น JSON array ของแถวข้อมูลตรง ๆ
@@ -1501,12 +1523,12 @@ app.get('/api/admin/payment-archive', requireAuth, (req, res) => {
   const codeOfRow = r => String((r && (r['Project Code'] ?? r.projectCode)) || '').trim();
   // แต่ละชุดข้อมูลมาจากไหน: 'file' = อยู่ในไฟล์ล่าสุด · 'archive' = ดึงจากคลังมาต่อท้าย · 'none' = ไม่มีเลย
   const sourceOf = (arr, code) => {
-    let file = false, arch = false;
+    let file = false, arch = false, closed = false;
     (arr || []).forEach(x => {
       if (codeOfRow(x) !== code) return;
-      if (x.__archived || x.archived) arch = true; else file = true;
+      if (x.__archived || x.archived) arch = true; else if (x.closedSheet) closed = true; else file = true;
     });
-    return file ? 'file' : (arch ? 'archive' : 'none');
+    return file ? 'file' : (closed ? 'closed' : (arch ? 'archive' : 'none'));
   };
   // แสดงเฉพาะโครงการที่เคยอยู่ใน Progress1 - รายการตามกติกาเดิม (มีแค่การเงิน/แผนรายได้) จะถูกล้างตอน sync ครั้งถัดไป
   const p1Now = progressCodeSet();
@@ -1537,8 +1559,9 @@ app.get('/api/admin/payment-archive', requireAuth, (req, res) => {
       fromOldFile: !!e.importedFromOldFile,
       financeAsOf: e.paymentWAsOf || null,
       parts,
-      inLatestFile: work.some(x => x.src === 'file'),       // false = ไม่เหลือในชีตที่ใช้งานแล้ว
-      partial: work.some(x => x.src === 'file') && work.some(x => x.src !== 'file'),
+      // 'closed' = ข้อมูลปิดโครงการที่ OAT ใส่ไว้ในไฟล์ล่าสุด ถือว่าอยู่ในไฟล์ (ไม่ได้มาจากคลัง)
+      inLatestFile: work.some(x => x.src === 'file' || x.src === 'closed'),       // false = ไม่เหลือในชีตที่ใช้งานแล้ว
+      partial: work.some(x => x.src === 'file' || x.src === 'closed') && work.some(x => x.src === 'archive' || x.src === 'none'),
       fromArchive: work.filter(x => x.src === 'archive').map(x => x.k),
       missing: work.filter(x => x.src === 'none').map(x => x.k),
     };

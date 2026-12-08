@@ -1657,6 +1657,35 @@
   .c-foot svg{width:12px;height:12px;}
   .c-days{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--brand-2);}
 
+  /* ---------------- Project Closed ---------------- */
+  .pc-sum{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:baseline;padding:2px 2px 12px;font-size:12px;color:var(--muted);}
+  .pc-sum b{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--ink);font-weight:700;}
+  .pc-sum .warn b{color:var(--warning);}
+  .pc-src{flex-basis:100%;font-size:10.5px;color:var(--faint);}
+  .pc-dates{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:11px;font-size:11px;color:var(--muted);}
+  .pc-dates b{color:var(--ink-2);font-weight:600;}
+  .pc-fin{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+  .pc-fin div{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:8px;padding:7px 9px;}
+  .pc-fin span{display:block;font-size:10px;color:var(--faint);}
+  .pc-fin b{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink);}
+  .pc-fin .ar b{color:var(--warning);}
+  .pc-fin em{display:block;font-style:normal;font-size:9.5px;color:var(--warning);margin-top:1px;}
+  .pc-alert{margin:0 0 12px;padding:10px 13px;border-radius:9px;font-size:11.5px;line-height:1.6;background:var(--warning-tint);border:1px solid #E8D4A8;color:var(--ink-2);}
+  .pc-alert.ok{background:var(--success-tint);border-color:transparent;}
+  .pc-alert b.h{color:var(--warning);}
+  .pc-alert.ok b.h{color:var(--success);}
+  .pc-alert ul{margin:5px 0 3px;padding-left:18px;}
+  .pc-alert li{margin:2px 0;}
+  .pc-alert .hint{font-size:10.5px;color:var(--muted);}
+  .pc-nofin{margin-top:12px;font-size:11px;color:var(--warning);background:var(--warning-tint);border-radius:8px;padding:8px 10px;}
+  .pc-inst{margin-top:10px;font-size:11px;}
+  .pc-inst summary{cursor:pointer;color:var(--muted);font-size:11px;}
+  .pc-inst table{width:100%;border-collapse:collapse;margin-top:6px;}
+  .pc-inst td{padding:5px 4px;border-top:1px solid var(--line-soft);vertical-align:top;color:var(--ink-2);}
+  .pc-inst td.n{font-family:'IBM Plex Mono',monospace;text-align:right;white-space:nowrap;}
+  .pc-inst td.s{white-space:nowrap;font-size:10.5px;}
+  .pc-inst .ok{color:var(--success);} .pc-inst .due{color:var(--warning);} .pc-inst .mute{color:var(--faint);}
+
   /* ---------------- EVM badge + inline expand (Project Details cards) ---------------- */
   .c-evm-badge{
     display:flex;align-items:center;justify-content:space-between;gap:8px;
@@ -2664,6 +2693,17 @@
     <div class="p-body"><div class="grid" id="grid"></div></div>
   </div>
 
+  <div class="panel" id="panel-projectClosed">
+    <div class="p-head">
+      <div class="p-title">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M2 3h20v4H2z"/><path d="M9 12l2 2 4-4"/></svg>
+        Project Closed <span class="sep">-</span> <span class="th">โครงการที่ปิดแล้ว และข้อมูลการเงินชุดสุดท้าย</span>
+      </div>
+      <span class="p-count" id="pcCount"></span>
+    </div>
+    <div class="p-body"><div id="pcBox"></div></div>
+  </div>
+
   <div class="panel" id="panel-teamScorecard" style="display:none;border-color:#5C6B9C">
     <div class="p-head" style="background:#EBEDF5">
       <div class="p-title">
@@ -3349,6 +3389,8 @@ const CARD_REGISTRY = [
   {tab:'1', tabLabel:'Project Tracking', id:'deliveryTimeline', en:'Delivery Timeline', th:'โครงการใกล้ครบกำหนด', scope:true},
   {tab:'1', tabLabel:'Project Tracking', id:'pmAvailability', en:'PM Availability', th:'พร้อมรับงานใหม่', scope:true},
   {tab:'1', tabLabel:'Project Tracking', id:'projectDetails', en:'Project Details', th:'รายละเอียดโครงการ', scope:true},
+  // โครงการที่หลุดจาก Project Details แล้ว (ปิดงานและโอนงานครบ / ถูกลบจากข้อมูลล่าสุด) + โครงการที่ใช้ข้อมูลปิดโครงการ
+  {tab:'1', tabLabel:'Project Tracking', id:'projectClosed', en:'Project Closed', th:'โครงการที่ปิดแล้ว', scope:true},
   {tab:'1', tabLabel:'Project Tracking', id:'teamScorecard', en:'Team Performance Scorecard', th:'ภาพรวมผลงานทีม'},
   // เทียบผลงานต่อภาระรายคน = ข้อมูลประเมินบุคคล ค่าเริ่มต้นให้ OAT เห็นคนเดียว (เปิดให้คนอื่นได้ที่ Admin) - backend ส่งข้อมูลรายได้รายเดือนให้เฉพาะคนที่เห็นการ์ดนี้
   {tab:'1', tabLabel:'Project Tracking', id:'productivityWorkload', en:'Productivity per Workload', th:'ภาระงานเทียบผลงานราย PM', defaultVis:['oat']},
@@ -6636,7 +6678,11 @@ function allocateCollection(proj){
   // (AOT: ผลรวมรายแถว 557.9M แต่ยอดหัว 370.8M) - กรณีนี้แยกรายงวดไม่ได้ ต้องเชื่อยอดหัว
   // ไฟล์แบบ AOT: ใบกำกับภาษีใบเดียวครอบหลายงวด ทำให้ผลรวม invoiced เกินมูลค่าสัญญามาก
   // นั่นคืออาการที่แยกรายงวดไม่ได้จริง ๆ · ไม่ใช่แค่ "บัญชีไม่ได้ลงวันรับเงิน"
-  const _sumInv = (proj.installments||[]).reduce((a,i)=>a+num(i.invoiced), 0);
+  // ไม่นับแถวใบกำกับภาษีตอนส่งของ (isDel) - โครงการ Sale & Install ที่ออกใบส่งของเต็มมูลค่าก่อน แล้ววางบิลรายงวดตามหลัง
+  // (Cloud Conference Phase 2: ส่งของ 29.9M + งวด 1-2 รวม 29.9M) ผลรวมจะเกิน 1.5 เท่าเสมอทั้งที่แถวงวดเชื่อได้
+  // ถ้านับรวม จะตกไปใช้ยอดหัวแทน -> AR ไม่มีวันที่ ไม่เข้า Invoice Timeline และไม่ถูกนับค้างเกิน 90 วัน
+  // (AOT ที่เป็นต้นเหตุของกฎนี้ใช้ตารางงวดสัญญาข้างบน ไม่ผ่านจุดนี้)
+  const _sumInv = (proj.installments||[]).reduce((a,i)=>a+(isDel(i) ? 0 : num(i.invoiced)), 0);
   const _spRef = num(proj.sellingPrice);
   // อาการที่ 1: ใบกำกับภาษีใบเดียวครอบหลายงวด ผลรวมเกินมูลค่าสัญญามาก
   const _invOverflow = _spRef > 0 && _sumInv > _spRef * 1.5;
@@ -10292,7 +10338,7 @@ function renderInvoiceTimeline(paywSource, codeSetList){
   const body = rows.map(r=>{
     return `<tr>
       <td class="it-name">
-        <div class="it-n">${r.name} <span class="code-tag">#${r.code}</span>${r.x && r.x.archived ? archTag(r.x) : closedTagByCode(r.code)}</div>
+        <div class="it-n">${r.name} <span class="code-tag">#${r.code}</span>${r.x && r.x.archived ? archTag(r.x) : closedDataTag(r.x) + closedTagByCode(r.code)}</div>
         <div class="it-sub">${r.pm} · billing ปีนี้ ${compact(r.yrBilling)} · ออกใบกำกับภาษีแล้ว(ทั้งโครงการ) ${compact(r.taxIssued)}${r.taxPending>1?` · <b class="it-pend">ยังไม่ออกใบกำกับภาษี ${compact(r.taxPending)}</b>`:''}</div>
       </td>
       ${edgeCell(r.bfBilling, r.bfTax)}
@@ -10374,6 +10420,11 @@ function renderInvoiceTimeline(paywSource, codeSetList){
 // ชีต PaymentW เป็นภาพนิ่ง บัญชีลบบล็อกของโครงการที่ปิดจบแล้วออก backend จึงเก็บตัวล่าสุดไว้ในคลัง
 // แล้วส่งกลับมาพร้อมธง archived - ต้องบอกผู้ใช้ให้ชัดว่าเป็นข้อมูล ณ วันไหน ไม่ใช่ข้อมูลสดจากไฟล์ล่าสุด
 const archAsOf = x => (x && x.archivedLastSeenAt) ? fmtDate(String(x.archivedLastSeenAt).slice(0,10)) : null;
+// โครงการที่บัญชีเอาออกจากรายงานการชำระเงินแล้ว และ OAT บันทึกข้อมูลชุดสุดท้ายไว้เองตอนปิดโครงการ (backend ใส่ธง closedSheet)
+function closedDataTag(x){
+  if(!x || !x.closedSheet) return '';
+  return ` <span class="arch-tag" title="บัญชีเอาโครงการนี้ออกจากรายงานการชำระเงินแล้ว - แสดงข้อมูลชุดสุดท้ายที่บันทึกไว้ตอนปิดโครงการ">📁 ข้อมูลปิดโครงการ</span>`;
+}
 function archTag(x){
   if(!x || !x.archived) return '';
   const d = archAsOf(x);
@@ -10702,7 +10753,7 @@ function renderPayment(paywSource, codeSetList){
       }).join('');
       return `<div class="rv-card">
         <div class="rv-card-top">
-          <div><div class="rv-card-name">${x.projectName||x.projectCode} <span class="code-tag">#${x.projectCode}</span>${x.archived?archTag(x):closedTagByCode(x.projectCode)}</div><div class="rv-card-cust">${x.customer||''}</div></div>
+          <div><div class="rv-card-name">${x.projectName||x.projectCode} <span class="code-tag">#${x.projectCode}</span>${x.archived?archTag(x):closedDataTag(x)+closedTagByCode(x.projectCode)}</div><div class="rv-card-cust">${x.customer||''}</div></div>
           ${(() => {
             // "เก็บครบแล้ว" ต้องเก็บเงินได้ครบมูลค่างวดงานจริง ๆ - ถ้าแค่ไม่มียอดรอเก็บ (ยังมีงวดที่ยังไม่วางบิล) ให้บอกตามนั้น
             // (เดิมขึ้น "เก็บครบแล้ว" ทุกโครงการที่ไม่มี AR เช่น RTAF ที่ยังเก็บเงินไม่ได้เลย)
@@ -13127,6 +13178,7 @@ async function renderPaymentArchiveAdmin(){
       const fmtIso = s => s ? fmtDate(String(s).slice(0,10)) : 'ไม่ระบุวันที่';
       // ป้ายรายชุดข้อมูล: อยู่ในไฟล์ล่าสุด (ปกติ) · มาจากคลัง (เส้นประ) · ไม่มีเลย (ขีดฆ่า สีเตือน)
       const partTag = q => q.src==='file' ? `<span class="pt">${q.k}</span>`
+        : q.src==='closed' ? `<span class="pt" title="ข้อมูลชุดสุดท้ายที่บันทึกไว้ตอนปิดโครงการ">📁 ${q.k}</span>`
         : q.src==='archive' ? `<span class="pt arch">🗄 ${q.k}</span>`
         // ไม่มี "แผนรายได้" เป็นเรื่องปกติของโครงการที่ไม่ได้รับรู้แบบ By Progress - ไม่ต้องทำให้ดูเป็นปัญหา
         : `<span class="pt none${/การเงิน|ความคืบหน้า/.test(q.k)?' warn':''}">ไม่มี${q.k.replace(/\s+\d+\s*แถว$/,'')}</span>`;
@@ -13294,6 +13346,9 @@ function renderFiltered(){
   renderGantt(listFor('deliveryTimeline'));
   renderFree(listFor('pmAvailability'));
   renderCards(listFor('projectDetails'));
+  renderProjectClosed(
+    hasTeamWideScope('projectClosed') && ROWS_TEAMWIDE.length ? ROWS_TEAMWIDE : HIST,
+    hasTeamWideScope('projectClosed') && PAYW_TEAMWIDE.length ? PAYW_TEAMWIDE : PAYW);
 
   // Tab 2 - โครงสร้างข้อมูลคนละแบบกับ Tab 1 (ไม่ผ่าน applyFilters เดียวกัน) ต้องส่ง source + code-set แยกเป็นคู่
   // ถ้าตั้งเป็น team-wide แต่ backend ยังไม่ส่งชุด teamWide มา (เช่นยังไม่ได้ deploy backend ใหม่)
@@ -13444,6 +13499,135 @@ if(piSiteActiveToggleEl) piSiteActiveToggleEl.addEventListener('click', ()=>{
 // ค้นหาทั้งบริษัท (ไม่ล็อกทีม)
 const piCompanySearchEl = document.getElementById('piCompanySearch');
 if(piCompanySearchEl) piCompanySearchEl.addEventListener('input', e => renderCompanySearch(e.target.value));
+
+// ===================== Project Closed - โครงการที่ปิดแล้ว =====================
+// โครงการที่ไม่อยู่ใน Project Details แล้ว (ปิดงานและโอนงานครบ หรือหายจากข้อมูลล่าสุด) จะไม่มีที่ให้ดูอีก
+// การ์ดนี้เก็บภาพสุดท้ายของโครงการเหล่านั้นไว้: ข้อมูลโครงการจาก PMS แถวสุดท้าย + ข้อมูลการเงินชุดสุดท้าย
+// รวมโครงการที่ใช้ "ข้อมูลปิดโครงการ" (closedSheet) ด้วย แม้ยังอยู่ใน Project Details
+// การเงินใช้กฎเดียวกับ Invoice Timeline / Payment Collection (billing ตามงวด · AR กระจาย FIFO) ตัวเลขจึงตรงกัน
+function renderProjectClosed(rowsSrc, paySrc){
+  const box = document.getElementById('pcBox'), cnt = document.getElementById('pcCount');
+  if(!box) return;
+  const activeSet = new Set(latestPerProject(rowsSrc).map(p => String(p['Project Code']||'').trim()));
+  const payBy = {};
+  (paySrc||[]).forEach(x => { const c = String(x.projectCode||'').trim(); if(c) payBy[c] = x; });
+  const allLatest = latestPerProjectAll(rowsSrc);
+  const list = applyFilters(allLatest.filter(p => {
+    const c = String(p['Project Code']||'').trim();
+    return c && (!activeSet.has(c) || (payBy[c] && payBy[c].closedSheet));
+  }));
+
+  // แจ้งเตือน: โครงการที่ปิดแล้ว (ปิดสัญญา/ปิดงาน) แต่ไม่อยู่ในรายงานการชำระเงินล่าสุดแล้ว
+  //   ต้องทำ = ยังไม่มีข้อมูลปิดโครงการ (ตอนนี้พึ่งคลังสะสม หรือไม่มีข้อมูลการเงินเลย)
+  //   เรียบร้อย = มีข้อมูลปิดโครงการแล้ว
+  // ไม่ใส่วันที่ของคลังสะสม เพราะวันที่ที่เก็บไว้คือวันที่ sync ล่าสุดที่ยังเห็นโครงการ ไม่ใช่วันที่ของข้อมูลการเงิน
+  const isClosedSt = p => { const s = projectStatus(p); return s === 'Contract Closed' || s === 'Completely Closed'; };
+  const gone = applyFilters(allLatest.filter(isClosedSt)).map(p => {
+    const c = String(p['Project Code']||'').trim(), x = payBy[c];
+    return { p, c, x, kind: !x ? 'none' : x.closedSheet ? 'closed' : x.archived ? 'arch' : 'live' };
+  }).filter(g => g.kind !== 'live');
+  const todo = gone.filter(g => g.kind !== 'closed'), done = gone.filter(g => g.kind === 'closed');
+  const alertHtml = (todo.length ? `<div class="pc-alert">
+      <b class="h">⚠ ปิดแล้วแต่ไม่อยู่ในรายงานการชำระเงินล่าสุด และยังไม่มีข้อมูลปิดโครงการ ${todo.length} โครงการ</b>
+      <ul>${todo.map(g => `<li><span class="code-tag">#${g.c}</span> ${g.p['Project Name'] || '-'} · ${g.p['PM Name'] || '-'} · ${projectStatus(g.p)} · `
+        + (g.kind === 'arch' ? '🗄 ตอนนี้ใช้ข้อมูลจากคลังสะสม' : '<b style="color:var(--critical)">ไม่มีข้อมูลการเงินเลย</b>')
+        + (activeSet.has(g.c) ? ' <span class="hint">(ยังแสดงใน Project Details)</span>' : '') + `</li>`).join('')}</ul>
+      <span class="hint">ควรบันทึกข้อมูลการเงินชุดสุดท้ายของโครงการเหล่านี้ไว้ในข้อมูลปิดโครงการ จะได้ไม่ต้องพึ่งคลังสะสม</span>
+    </div>` : '')
+    + (done.length ? `<div class="pc-alert ok"><b class="h">✓ ไม่อยู่ในรายงานการชำระเงินแล้ว แต่บันทึกข้อมูลปิดโครงการไว้แล้ว ${done.length} โครงการ:</b> `
+      + done.map(g => g.p['Project Name'] || g.c).join(' · ') + `</div>` : '');
+
+  cnt.textContent = `${list.length} โครงการ${todo.length ? ` · ⚠ ${todo.length}` : ''}`;
+  if(!list.length){ box.innerHTML = alertHtml + `<div class="empty">ยังไม่มีโครงการที่ปิดแล้วตรงกับตัวกรองนี้</div>`; return; }
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  const descAmt = ii => { const m = String(ii.desc||'').match(/=\s*([\d,]+\.?\d*)/); return m ? num(m[1]) : 0; };
+  const finOf = x => {
+    if(!x) return null;
+    const isDel = ii => SHIP_ACC_TYPES.includes((x.accType||'').trim()) && SHIP_KEYWORDS.some(k => String(ii.desc||'').includes(k));
+    const sched = CONTRACT_SCHEDULE[x.projectCode];
+    const alloc = allocateCollection(x);
+    let billing = 0, ar = 0, oldest = null;
+    const rows = (x.installments||[]).map((i, idx) => {
+      const a = alloc[idx] || {}, del = isDel(i), inv = num(i.invoiced), rem = num(i.remainder);
+      const amt = (inv + rem) > 0 ? inv + rem : descAmt(i);
+      if(!sched && !del && !a.taxOnly) billing += amt;
+      const out = (a.outstanding > 1 && (!del || a.sched)) ? a.outstanding : 0;
+      const d = parseD(i.invoiceDate);
+      if(out > 0){ ar += out; if(d && (!oldest || d < oldest)) oldest = d; }
+      let st, cls;
+      if(a.taxOnly){ st = '📦 ใบกำกับภาษีตอนส่งของ · ยังไม่วางบิล'; cls = 'mute'; }
+      else if(del && !a.sched){ st = '📦 ใบกำกับภาษีตอนส่งของ'; cls = 'mute'; }
+      else if(out > 0){ st = `◷ รอเก็บ${d ? ` ${Math.round((today - d)/DAY)} วัน` : ''}`; cls = 'due'; }
+      else if(a.headOnly){ st = 'ดูยอดรวมโครงการ'; cls = 'mute'; }
+      else if(i.collectedDate || a.fullyCollected){ st = `✓ เก็บแล้ว${i.collectedDate ? ' ' + fmtDate(i.collectedDate) : ''}`; cls = 'ok'; }
+      else if(inv <= 0){ st = '○ ยังไม่วางบิล'; cls = 'mute'; }
+      else { st = '✓ ไม่มียอดค้าง'; cls = 'ok'; }
+      return { desc: i.desc || '-', date: i.invoiceDate, amt: del ? inv : (a.sched ? a.billed : amt), st, cls };
+    });
+    if(sched) billing = sched.rows.reduce((s, r) => s + num(r.full), 0);
+    if(alloc.__head && alloc.__head.outstanding > 1) ar += alloc.__head.outstanding;
+    const collected = num(x.collected);
+    return { billing, collected, ar, notBilled: Math.max(0, billing - collected - ar), oldest, rows };
+  };
+  const srcTag = x => !x ? ` <span class="arch-tag" style="color:var(--warning)">ไม่มีข้อมูลการเงิน</span>`
+    : x.archived ? archTag(x)
+    : x.closedSheet ? closedDataTag(x)
+    : ` <span class="arch-tag" title="ยังอยู่ในรายงานการชำระเงินฉบับล่าสุดของบัญชี">💳 รายงานการชำระเงินล่าสุด</span>`;
+  const closeDate = p => parseD(p['Completely Closed Date']) || parseD(p['Contract Closed Date']) || parseD(p['Update Date']);
+  const items = list.map(p => { const c = String(p['Project Code']).trim(); const x = payBy[c] || null; return { p, c, x, f: finOf(x) }; })
+    .sort((a, b) => (closeDate(b.p) || 0) - (closeDate(a.p) || 0));
+
+  const S = items.reduce((s, it) => { s.sp += num(it.p['Selling Price']); if(it.f){ s.col += it.f.collected; s.ar += it.f.ar; if(it.f.ar > 1) s.arN++; } return s; }, { sp:0, col:0, ar:0, arN:0 });
+  const nSrc = k => items.filter(it => k === 'none' ? !it.x : it.x && (k === 'arch' ? it.x.archived : k === 'closed' ? (!it.x.archived && it.x.closedSheet) : (!it.x.archived && !it.x.closedSheet))).length;
+  const srcParts = [[nSrc('live'), '💳 รายงานการชำระเงินล่าสุด'], [nSrc('closed'), '📁 ข้อมูลปิดโครงการ'], [nSrc('arch'), '🗄 คลังสะสม'], [nSrc('none'), 'ไม่มีข้อมูลการเงิน']]
+    .filter(([n]) => n).map(([n, l]) => `${l} ${n}`).join(' · ');
+  const head = `<div class="pc-sum">
+      <span>Selling Price รวม <b>${compact(S.sp)}</b></span>
+      <span>เก็บเงินแล้ว <b>${compact(S.col)}</b></span>
+      <span class="${S.ar > 1 ? 'warn' : ''}">ยังรอเก็บ <b>${compact(S.ar)}</b>${S.arN ? ` (${S.arN} โครงการ)` : ''}</span>
+      <span class="pc-src">ที่มาของข้อมูลการเงิน: ${srcParts}</span>
+    </div>`;
+
+  box.innerHTML = alertHtml + head + `<div class="grid">` + items.map(({p, c, x, f}) => {
+    const st = projectStatus(p);
+    const hc = H.cls(p['Project Health']);
+    const dt = (k, l) => p[k] ? `<span>${l} <b>${fmtDate(p[k])}</b></span>` : '';
+    const fin = f ? `<div class="pc-fin">
+        <div><span>Billing ตามงวดงาน</span><b>${compact(f.billing)}</b></div>
+        <div><span>เก็บเงินแล้ว</span><b>${compact(f.collected)}</b></div>
+        <div class="${f.ar > 1 ? 'ar' : ''}"><span>รอเก็บ (AR)</span><b>${compact(f.ar)}</b>${f.ar > 1 && f.oldest ? `<em>ค้างนานสุด ${Math.round((today - f.oldest)/DAY)} วัน</em>` : ''}</div>
+      </div>
+      ${f.notBilled > 1 ? `<div class="pc-dates"><span>ยังไม่วางบิล <b>${compact(f.notBilled)}</b></span></div>` : ''}
+      ${f.rows.length ? `<details class="pc-inst"><summary>รายการงวด / ใบแจ้งหนี้ ${f.rows.length} รายการ</summary><table>${f.rows.map(r => `<tr>
+          <td>${r.desc}</td><td class="s">${r.date ? fmtDate(r.date) : '-'}</td><td class="n">${r.amt ? thb(r.amt) : '-'}</td><td class="s ${r.cls}">${r.st}</td></tr>`).join('')}</table></details>` : ''}`
+      : `<div class="pc-nofin">ยังไม่มีข้อมูลการเงินของโครงการนี้ในระบบ</div>`;
+    return `<div class="card" style="--cc:var(--neutral)">
+      <div class="c-top">
+        <div style="min-width:0">
+          <span class="c-code">${svg(I.hash)}${c}</span>${srcTag(x)}
+          <div class="c-name">${p['Project Name'] || 'ไม่ระบุชื่อโครงการ'}</div>
+          <div class="c-cust">${svg(I.building)}${p['Customer'] || '-'}</div>
+        </div>
+        <span class="chip neutral">${st}</span>
+      </div>
+      <div class="c-meta">
+        <span class="tag">${svg(I.user)}${p['PM Name'] || '-'}</span>
+        ${p['Sale'] ? `<span class="tag">${svg(I.user)}Sale: ${p['Sale']}</span>` : ''}
+        ${num(p['Selling Price']) ? `<span class="tag">${svg(I.money)}${compact(p['Selling Price'])}</span>` : ''}
+        <span class="tag"><span class="chip ${hc}" style="padding:0 6px">${H.label(p['Project Health'])}</span>สุขภาพครั้งสุดท้าย</span>
+      </div>
+      <div class="pc-dates">
+        <span>${svg(I.cal)} ${fmtDate(p['Start Date'])} - ${fmtDate(p['End Date'])}</span>
+        ${dt('Contract Closed Date', 'ปิดสัญญา')}${dt('Completely Closed Date', 'ปิดงาน')}
+        <span>ความคืบหน้าสุดท้าย <b>${Math.min(num(p['%Progress']), 100).toFixed(1)}%</b></span>
+      </div>
+      ${phtCardStrip(c, p)}
+      ${fin}
+      <div class="c-foot"><span>${svg(I.clock)}อัปเดต PMS ครั้งสุดท้าย ${fmtDate(p['Update Date'])}</span></div>
+    </div>`;
+  }).join('') + `</div>`;
+}
 
 // คลิกขยายดูรายละเอียด EVM ในตัว card เดิม (Project Details) - build เนื้อหาแบบ lazy แค่ตอนคลิกครั้งแรกเท่านั้น
 const gridEl = document.getElementById('grid');
