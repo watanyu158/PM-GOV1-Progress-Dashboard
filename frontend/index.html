@@ -4232,8 +4232,11 @@ function renderFree(list){
   const today = new Date(); today.setHours(0,0,0,0);
 
   // วันที่ว่างของ PM = วันสิ้นสุดของโครงการที่จบช้าที่สุดในมือ (ไม่นับโครงการที่ปิดงานแล้ว เพราะไม่ได้กินเวลา PM อีกต่อไป)
+  // OAT 22 ธ.ค. 69: แสดงเฉพาะน้อง 4 คน ไม่รวมหัวหน้าทีม (PPW_LEAD)
+  const isLead = p => nrm(p['PM Name']) === PPW_LEAD;
+  const isClosedSt = p => { const st = projectStatus(p); return st==='Contract Closed' || st==='Completely Closed'; };
   const g = {};
-  list.filter(p=>{ const st=projectStatus(p); return st!=='Contract Closed' && st!=='Completely Closed'; }).forEach(p=>{
+  list.filter(p => !isLead(p) && !isClosedSt(p)).forEach(p=>{
     const e = parseD(p['End Date']) || parseD(p['Plan End Date']);
     if(!e) return;
     const pm = pmKey(p['PM Name']) || 'ไม่ระบุ';
@@ -4246,16 +4249,45 @@ function renderFree(list){
     .map(r=>({...r, days: Math.round((r.free - today)/DAY)}))
     .sort((a,b)=> a.free - b.free);
 
-  document.getElementById('freeCount').textContent = `${rows.length} คน`;
+  // PM ที่ไม่มีโครงการเปิดอยู่เลย = พร้อมรับงานทันที (OAT 22 ธ.ค. 69) - เดิมหายไปจากการ์ด เพราะไม่มีวันจบให้คำนวณ
+  // เช่น Prapasiri ที่โครงการเป็น Contract Closed หมด · ยังบอกงานปิดที่ค้าง (Contract Closed ที่ยังไม่ปิดงานสมบูรณ์)
+  // ไม่ทำตอนกรองสถานะ/สุขภาพ เพราะตัวกรองตัดโครงการที่เปิดอยู่ออกไปเอง จะดูเหมือนว่างทั้งที่ไม่ว่าง
+  const ready = {};
+  if(!filters.status && !filters.health){
+    list.filter(p => !isLead(p) && isClosedSt(p)).forEach(p=>{
+      const pm = pmKey(p['PM Name']) || 'ไม่ระบุ';
+      if(g[pm]) return;
+      (ready[pm] ||= {pm, pending:0});
+      if(projectStatus(p) === 'Contract Closed') ready[pm].pending++;
+    });
+  }
+  const readyRows = Object.values(ready).sort((a,b)=> a.pm.localeCompare(b.pm));
 
-  if(!rows.length){
+  document.getElementById('freeCount').textContent = `${rows.length + readyRows.length} คน`;
+
+  if(!rows.length && !readyRows.length){
     el.innerHTML = `<div class="empty">ไม่มีข้อมูลวันสิ้นสุดโครงการ</div>`;
     return;
   }
+  const readyHtml = readyRows.map((r,ix)=>`<div class="fr" style="--fc:#4F7A4A">
+      <div class="fr-rank first">${ix+1}</div>
+      <div class="fr-who">
+        <div class="av" style="background:${avatarColor(r.pm)}">${initials(r.pm)}</div>
+        <div style="min-width:0">
+          <div class="fr-n">${r.pm}</div>
+          <div class="fr-s">ไม่มีโครงการที่ยังเปิดอยู่</div>
+        </div>
+      </div>
+      <div class="fr-track">
+        <span class="fr-last" style="color:var(--success);font-weight:600">พร้อมรับงานทันที${r.pending ? `<span style="color:var(--muted);font-weight:400"> · ยังมี ${r.pending} โครงการ Contract Closed รอปิดงานสมบูรณ์</span>` : ''}</span>
+      </div>
+      <div class="fr-date"><b>ว่างแล้ว</b><span style="color:#4F7A4A">วันนี้</span></div>
+    </div>`).join('');
 
   const maxDays = Math.max(...rows.map(r=>Math.max(r.days,0)), 1);
 
-  el.innerHTML = rows.map((r,ix)=>{
+  el.innerHTML = readyHtml + rows.map((r,ix0)=>{
+    const ix = ix0 + readyRows.length;
     // ยิ่งว่างเร็ว แถบยิ่งสั้น - สีบอกความเร่งด่วนในการหางานใหม่รองรับ
     const pct = Math.max((Math.max(r.days,0)/maxDays)*100, 3);
     const col = r.days <= 30 ? '#4F7A4A' : r.days <= 90 ? '#B07A28' : '#7A5C3E';
@@ -4291,20 +4323,66 @@ const fmtShort = d => d.toLocaleDateString('th-TH',{day:'2-digit',month:'short'}
 //
 // แผนเก็บเป็น % รายเดือน จึงต้องเฉลี่ยรายวันสำหรับเดือนปัจจุบัน
 // ไม่งั้นวันที่ 1 ของเดือนจะถูกคาดหวังเท่ากับวันสุดท้ายของเดือน
-function planExpectedProgress(code, asOf){
+// ===== ปีของแผนรับรู้รายได้ (tab Revenue) - แก้ก่อนข้ามปี 2569 -> 2570 =====
+// แผนรายเดือน Jan..Dec ของแต่ละแถวเป็นของ "ปีเดียว" ซึ่งบอกด้วยหัวคอลัมน์ ">YYYY" (>2026 = ส่วนที่เลื่อนไปหลังปี 2026)
+// ห้ามสมมติว่าเป็นปีปัจจุบัน: ต้นปีไฟล์อาจยังเป็นแผนปีก่อนจนกว่าบัญชีจะออกแผนใหม่ และแถวจากคลังสะสมอาจเป็นแผนคนละปีกับไฟล์ล่าสุด
+// เดิมโค้ดดูแค่เดือนของวันนี้ -> ม.ค. 70 จะไปอ่านช่อง Jan ของแผนปี 69 เส้นแผนเพี้ยนทั้งแดชบอร์ด
+function revPlanYear(r){
+  if(!r) return null;
+  for(const k of Object.keys(r)){ const m = /^>\s*(\d{4})$/.exec(String(k).trim()); if(m) return +m[1]; }
+  return null;
+}
+function revBeyondPct(r){ const y = revPlanYear(r); return y ? num(r['>' + y]) : 0; }
+// ปีหลักของแผน = ปีที่พบมากที่สุดในแถวจากไฟล์ล่าสุด (ไม่นับแถวจากคลังสะสม) · ไม่พบเลยใช้ปีปัจจุบัน
+function revMainYear(){
+  const cnt = {};
+  const live = (typeof REV !== 'undefined' ? REV : []).filter(r => !r.__archived);
+  (live.length ? live : (REV||[])).forEach(r => { const y = revPlanYear(r); if(y) cnt[y] = (cnt[y]||0) + 1; });
+  const ys = Object.keys(cnt);
+  if(!ys.length) return new Date().getFullYear();
+  return +ys.sort((a, b) => cnt[b] - cnt[a] || b - a)[0];
+}
+// "วันนี้" อยู่ตรงไหนของแผนปี Y · in = ปีเดียวกัน · past = แผนของปีที่ผ่านไปแล้ว (ยังไม่มีแผนปีใหม่) · future = แผนของปีหน้า ยังไม่เริ่ม
+function revPlanNow(Y, asOf){
+  asOf = asOf || new Date();
+  const y = asOf.getFullYear();
+  if(!Y || y === Y){ const dim = new Date(y, asOf.getMonth()+1, 0).getDate(); return { state:'in', m: asOf.getMonth(), frac: asOf.getDate()/dim }; }
+  return y > Y ? { state:'past', m: 11, frac: 1 } : { state:'future', m: 0, frac: 0 };
+}
+function revPlanEnd(r){
+  const parts = String((r && r['Plan Start-End']) || '').split('-').map(s => s.trim());
+  return parts.length === 2 ? parseD(parts[1]) : null;
+}
+// สัดส่วนเวลาของส่วน ">ปี": นับจาก 1 ม.ค. ปีถัดจากปีแผน ถึงวันจบแผน (ไม่มีวันจบ หรือจบก่อน 1 ม.ค. = ครบแล้ว)
+function revBeyondFrac(r, Y, asOf, pe){
+  const s = new Date(Y+1, 0, 1);
+  const e = pe || revPlanEnd(r);
+  if(!e || e <= s) return 1;
+  return Math.max(0, Math.min(1, (asOf - s) / (e - s)));
+}
+// แผนของปีที่ผ่านไปแล้ว: สะสมถึงสิ้นปีแผน + ส่วน ">ปี" ทยอยตามเวลา จะได้ไม่กระโดดตอนข้ามปี
+function revPastYearExpected(r, Y, asOf, pe){
+  const endCum = num(r['BF']) + RP_MONTHS.reduce((a,m)=>a+num(r[m]),0);
+  const beyond = revBeyondPct(r);
+  return endCum + (beyond > 0 ? beyond * revBeyondFrac(r, Y, asOf, pe) : 0);
+}
+
+function planExpectedProgress(code, asOf, pe){
   if(typeof REV === 'undefined' || !REV.length) return null;
   const r = REV.find(x => String(x['Project Code']||'').trim() === String(code||'').trim());
   if(!r) return null;
-  const mi = asOf.getMonth();
   const bf = num(r['BF']);
-  let prevCum = bf;
-  for(let i=0; i<mi; i++) prevCum += num(r[RP_MONTHS[i]]);
-  const thisM = num(r[RP_MONTHS[mi]]);
   // ไม่มีแผนเลยทั้งปี = ใช้ไม่ได้ ให้ถอยไปใช้เวลา
   const yearTotal = RP_MONTHS.reduce((a,m)=>a+num(r[m]),0);
   if(bf <= 0 && yearTotal <= 0) return null;
-  const dim = new Date(asOf.getFullYear(), mi+1, 0).getDate();
-  return Math.max(0, Math.min(100, prevCum + thisM * (asOf.getDate()/dim)));
+  const clamp = v => Math.max(0, Math.min(100, v));
+  const Y = revPlanYear(r);
+  const N = revPlanNow(Y, asOf);
+  if(N.state === 'past') return clamp(revPastYearExpected(r, Y, asOf, pe));
+  if(N.state === 'future') return clamp(bf);
+  let prevCum = bf;
+  for(let i=0; i<N.m; i++) prevCum += num(r[RP_MONTHS[i]]);
+  return clamp(prevCum + num(r[RP_MONTHS[N.m]]) * N.frac);
 }
 
 // ใช้แทน expectedProgress ทุกที่ - ลองแผนก่อน ไม่มีค่อยใช้เวลา
@@ -4314,7 +4392,7 @@ function paceBaseline(p, ps, pe, asOf){
     const st = projectStatus(p);
     if(st === 'Contract Closed' || st === 'Completely Closed') return null;
   }
-  const byPlan = planExpectedProgress(p && p['Project Code'], asOf);
+  const byPlan = planExpectedProgress(p && p['Project Code'], asOf, pe);
   if(byPlan !== null) return byPlan;
   return expectedProgress(ps, pe, asOf);
 }
@@ -5635,6 +5713,10 @@ function renderRevenuePlan(list){
   if(!el) return;
   const revByCode = {};
   REV.forEach(r=>{ if(r['Project Code']) revByCode[r['Project Code']] = r; });
+  // ปีของการ์ด = ปีหลักของแผนในไฟล์ล่าสุด · แถวที่เป็นแผนคนละปีไม่นับรวม (เช่นแผนปีก่อนของโครงการที่ปิดไปแล้วซึ่งมาจากคลังสะสม)
+  const RPY = revMainYear();
+  const RN = revPlanNow(RPY);
+  const rowYear = r => revPlanYear(r) || RPY;
 
   // เติมโครงการที่ปิดไปแล้วระหว่างปีกลับเข้ามา (ดู withClosedRevenueProjects)
   const { list: planList, shown: shownCodes } = withClosedRevenueProjects(list);
@@ -5645,20 +5727,27 @@ function renderRevenuePlan(list){
   const otherRR = planList.filter(p => !isByProgress(p));
   const noPlan = byProg.filter(p => !revByCode[p['Project Code']]);
   const planNotByProg = planList.filter(p => revByCode[p['Project Code']] && !isByProgress(p));
+  const offYear = byProg.filter(p => revByCode[p['Project Code']] && rowYear(revByCode[p['Project Code']]) !== RPY);
+  const nowY = new Date().getFullYear();
+  const rpYearNote = RN.state === 'past'
+    ? `<div class="rp-scope"><div class="rp-scope-warn" style="border-top:none;margin-top:0;padding-top:0">⚠ แผนรายได้ในระบบยังเป็นของปี ${RPY} แต่ตอนนี้เข้าปี ${nowY} แล้ว - ตัวเลขด้านล่างเป็นภาพทั้งปี ${RPY} (นับว่าผ่านมาครบทั้งปี) และซ่อนส่วนโฟกัสเดือนนี้ไว้ จนกว่าบัญชีจะออกแผนปี ${nowY}</div></div>`
+    : RN.state === 'future'
+    ? `<div class="rp-scope"><div class="rp-scope-warn" style="border-top:none;margin-top:0;padding-top:0">แผนรายได้ในระบบเป็นของปี ${RPY} ซึ่งยังไม่เริ่ม - ยังไม่มีเดือนที่ผ่านมา</div></div>` : '';
 
   // แถบบอกขอบเขต: ใครอยู่ในการ์ดนี้ ใครไม่อยู่ และเพราะอะไร - กันเข้าใจผิดว่าโครงการที่ไม่โผล่คือ "ลืมทำแผน"
   const rpNameTag = p => `${p['Project Name']||p['Project Code']} <span class="code-tag">#${p['Project Code']}</span>`;
-  const rpScopeNote = (otherRR.length || noPlan.length || planNotByProg.length) ? `<div class="rp-scope">
+  const rpScopeNote = rpYearNote + ((otherRR.length || noPlan.length || planNotByProg.length || offYear.length) ? `<div class="rp-scope">
     ${otherRR.length ? `ไม่อยู่ในแผน ${otherRR.length} โครงการ: ${otherRR.map(p=>`${rpNameTag(p)} <span class="rr-rt">${rrTypeOf(p)||'ไม่ระบุ RR Type'}</span>`).join(' · ')}` : ''}
     ${noPlan.length ? `<div class="rp-scope-warn">⚠ ${noPlan.length} โครงการ By Progress ยังไม่มีแผนรายได้: ${noPlan.map(p=>`${rpNameTag(p)} (${projectStatus(p)})`).join(' · ')}</div>` : ''}
     ${planNotByProg.length ? `<div class="rp-scope-warn">⚠ ${planNotByProg.length} โครงการมีแผนรายได้ แต่ RR Type ไม่ใช่ By Progress จึงไม่ถูกนับ: ${planNotByProg.map(p=>`${rpNameTag(p)} <span class="rr-rt">${rrTypeOf(p)||'ไม่ระบุ'}</span>`).join(' · ')}</div>` : ''}
-  </div>` : '';
+    ${offYear.length ? `<div class="rp-scope-warn">⚠ ${offYear.length} โครงการมีแผนรายได้ของปีอื่น (ไม่ใช่ปี ${RPY}) จึงไม่นับในแผนปีนี้: ${offYear.map(p=>`${rpNameTag(p)} (แผนปี ${rowYear(revByCode[p['Project Code']])})`).join(' · ')}</div>` : ''}
+  </div>` : '');
 
-  const items = planList.filter(p=>revByCode[p['Project Code']] && isByProgress(p)).map(p=>{
+  const items = planList.filter(p=>revByCode[p['Project Code']] && isByProgress(p) && rowYear(revByCode[p['Project Code']]) === RPY).map(p=>{
     const r = revByCode[p['Project Code']];
     const selling = num(r['Selling Price']);
     const bfPct = num(r['BF']);                       // รับรู้ไปแล้วก่อนปีนี้
-    const beyondPct = num(r['>2026']);                // เลื่อนไปปีหน้า
+    const beyondPct = revBeyondPct(r);                // เลื่อนไปหลังปีแผน (หัวคอลัมน์ >ปี)
     const monthPct = RP_MONTHS.map(m=>num(r[m]));
     const monthBaht = monthPct.map(v=>selling*v/100);
     const totalPct = bfPct + monthPct.reduce((s,v)=>s+v,0) + beyondPct;
@@ -5681,15 +5770,16 @@ function renderRevenuePlan(list){
   const teamTotal = teamMonth.reduce((s,v)=>s+v,0);
   const teamBF = items.reduce((s,x)=>s+x.selling*x.bfPct/100,0);
   const teamBeyond = items.reduce((s,x)=>s+x.selling*x.beyondPct/100,0);
-  const nowM = new Date().getMonth();
+  const nowM = RN.m;      // ปีแผนผ่านไปแล้ว = ธ.ค. ครบเดือน · แผนปีหน้า = ต้น ม.ค.
   // วันในเดือน - แผนเดือนนี้ยังทำได้ถึงสิ้นเดือน ต้นเดือนงานยังไม่ถึงเป้าเดือนนี้เป็นเรื่องปกติ
   // เทียบ "ณ วันนี้" กับแผนสะสมถึงสิ้นเดือนก่อน + แผนเดือนนี้ตามสัดส่วนวันที่ผ่านไป (กติกาเดียวกับเป้ารายได้แบบเฉลี่ยรายวัน)
   // OAT 3 พ.ย. 69: ต้นเดือนยังไม่ต้องแนะนำให้เลื่อนแผน - แนะนำเมื่อเข้าสัปดาห์สุดท้ายของเดือนแล้วงานยังห่างแผนมาก
   const today2 = new Date();
   const dInMonth = new Date(today2.getFullYear(), today2.getMonth()+1, 0).getDate();
   const dLeft = dInMonth - today2.getDate();
-  const elapsedFrac = today2.getDate() / dInMonth;
-  const lastWeek = dLeft < 7;          // 7 วันสุดท้ายของเดือน (รวมวันนี้)
+  const elapsedFrac = RN.frac;
+  const lastWeek = RN.state === 'in' && dLeft < 7;          // 7 วันสุดท้ายของเดือน (รวมวันนี้)
+  const thisYr = RN.state === 'in' ? 'ปีนี้' : `ปี ${RPY}`;   // แผนคนละปีกับวันนี้ ระบุปีให้ชัด
   items.forEach(x => {
     x.cPrev = rpClean(x.bfPct + x.monthPct.slice(0, nowM).reduce((s,v)=>s+v,0));   // แผนสะสมถึงสิ้นเดือนก่อน (= รับรู้ไปแล้ว)
     x.planCum = rpClean(x.cPrev + x.monthPct[nowM]);                                 // แผนสะสมถึงสิ้นเดือนนี้
@@ -5701,8 +5791,9 @@ function renderRevenuePlan(list){
     x.proj = x.pace ? Math.max(x.pmsCur, Math.min(100, x.pace.end.v + x.pace.perDay * Math.max(0, Math.round((mEndD - x.pace.end.d)/DAY)))) : null;
     x.willMake = x.proj != null && x.proj >= x.planCum - 2;
   });
-  const doneBaht = teamMonth.slice(0,nowM+1).reduce((s,v)=>s+v,0);
-  const leftBaht = teamMonth.slice(nowM+1).reduce((s,v)=>s+v,0);
+  const doneM = RN.state === 'future' ? 0 : nowM+1;
+  const doneBaht = teamMonth.slice(0,doneM).reduce((s,v)=>s+v,0);
+  const leftBaht = teamMonth.slice(doneM).reduce((s,v)=>s+v,0);
   const peakIdx = teamMonth.indexOf(Math.max(...teamMonth));
 
   // ---- คำแนะนำ: เทียบแผนรับรู้รายได้สะสม กับความคืบหน้างานจริง (PMS) ----
@@ -5727,7 +5818,7 @@ function renderRevenuePlan(list){
       msg:`แผนกระจุกตัวหนักที่เดือน${RP_MONTH_TH[maxRemainIdx]} ${maxRemain.toFixed(1)}% (${thb(x.selling*maxRemain/100)}) เดือนเดียว - เสี่ยงพลาดเป้าทั้งก้อนถ้างานสะดุด ควรพิจารณาทยอยรับรู้`});
 
     if(x.beyondPct > 0) advice.push({t:'info', code:x.code, name:x.name,
-      msg:`มีแผนรับรู้รายได้ ${x.beyondPct.toFixed(1)}% (${thb(x.selling*x.beyondPct/100)}) เลื่อนไปหลังปี 2026 - ตรวจสอบว่าตรงกับกำหนดส่งมอบจริงหรือไม่`});
+      msg:`มีแผนรับรู้รายได้ ${x.beyondPct.toFixed(1)}% (${thb(x.selling*x.beyondPct/100)}) เลื่อนไปหลังปี ${RPY} - ตรวจสอบว่าตรงกับกำหนดส่งมอบจริงหรือไม่`});
   });
 
   // ---- กราฟเส้น: แผนสะสมทั้งทีม vs ที่ผ่านมาแล้ว ----
@@ -5755,7 +5846,7 @@ function renderRevenuePlan(list){
     const monthVal = teamMonth[i];
     const pctOfYear = teamTotal ? monthVal/teamTotal*100 : 0;
     const state = i<nowM ? 'ผ่านมาแล้ว' : i===nowM ? 'เดือนนี้' : 'แผนที่จะถึง';
-    return `<g class="rp-hit"><rect x="${(xAt(i)-colW/2).toFixed(1)}" y="${PADT}" width="${colW.toFixed(1)}" height="${(H-PADT-PADB).toFixed(1)}" fill="transparent"/><title>${RP_MONTH_TH[i]} 2026 - ${state}
+    return `<g class="rp-hit"><rect x="${(xAt(i)-colW/2).toFixed(1)}" y="${PADT}" width="${colW.toFixed(1)}" height="${(H-PADT-PADB).toFixed(1)}" fill="transparent"/><title>${RP_MONTH_TH[i]} ${RPY} - ${state}
 รับรู้เดือนนี้: ${thb(monthVal)} (${pctOfYear.toFixed(1)}% ของแผนปี)
 สะสมถึงเดือนนี้: ${thb(v)} (${teamTotal?(v/teamTotal*100).toFixed(1):0}%)
 เหลืออีก: ${thb(Math.max(0,teamTotal-v))}</title></g>`;
@@ -5773,13 +5864,13 @@ function renderRevenuePlan(list){
   const qCards = RP_QUARTERS.map((q,qi)=>{
     const val = teamQuarter[qi];
     const pct = teamTotal ? val/teamTotal*100 : 0;
-    const isPast = q.months[2] < nowM;
-    const isNow = q.months.includes(nowM);
+    const isPast = RN.state === 'past' || (RN.state === 'in' && q.months[2] < nowM);
+    const isNow = RN.state === 'in' && q.months.includes(nowM);
     return `<div class="rp-q ${isNow?'now':isPast?'past':''}">
       <div class="rp-q-name">${q.name}${isNow?' <span class="rp-q-tag">ไตรมาสนี้</span>':''}</div>
       <div class="rp-q-val">${compact(val)}</div>
       <div class="rp-q-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-      <div class="rp-q-sub">${pct.toFixed(1)}% ของแผนปีนี้ · ${RP_MONTH_TH[q.months[0]]}-${RP_MONTH_TH[q.months[2]]}</div>
+      <div class="rp-q-sub">${pct.toFixed(1)}% ของแผน${thisYr} · ${RP_MONTH_TH[q.months[0]]}-${RP_MONTH_TH[q.months[2]]}</div>
     </div>`;
   }).join('');
 
@@ -5808,9 +5899,9 @@ function renderRevenuePlan(list){
       <td class="rp-name">${x.name} <span class="code-tag">#${x.code}</span>${x.closedTag?` <span class="rr-rt">${x.closedTag}</span>`:''}
         <div class="rp-name-sub">Selling ${compact(x.selling)} · แผนสะสมถึงสิ้นเดือนนี้ ${planCum.toFixed(1)}% · ณ วันนี้ควรอยู่ราว ${x.expNow.toFixed(1)}% · ทำจริง ${x.pmsCur.toFixed(1)}% <span class="ov-d ${gapCls}" style="font-size:9.5px;padding:1px 6px" title="ทำจริงเทียบกับที่ควรอยู่ ณ วันนี้">${rpSignedPP(gap)}</span></div>
       </td>
-      ${x.bfPct>0?`<td class="rp-cell bf" title="รับรู้ก่อนปี 2026 · ${x.bfPct.toFixed(2)}%"><div class="rp-baht">${compact(x.selling*x.bfPct/100)}</div><div class="rp-pct">${x.bfPct.toFixed(0)}%</div></td>`:'<td class="rp-cell bf"><span class="rp-dash">-</span></td>'}
+      ${x.bfPct>0?`<td class="rp-cell bf" title="รับรู้ก่อนปี ${RPY} · ${x.bfPct.toFixed(2)}%"><div class="rp-baht">${compact(x.selling*x.bfPct/100)}</div><div class="rp-pct">${x.bfPct.toFixed(0)}%</div></td>`:'<td class="rp-cell bf"><span class="rp-dash">-</span></td>'}
       ${cells}
-      ${x.beyondPct>0?`<td class="rp-cell beyond" title="เลื่อนไปหลังปี 2026 · ${x.beyondPct.toFixed(2)}%"><div class="rp-baht">${compact(x.selling*x.beyondPct/100)}</div><div class="rp-pct">${x.beyondPct.toFixed(0)}%</div></td>`:'<td class="rp-cell beyond"><span class="rp-dash">-</span></td>'}
+      ${x.beyondPct>0?`<td class="rp-cell beyond" title="เลื่อนไปหลังปี ${RPY} · ${x.beyondPct.toFixed(2)}%"><div class="rp-baht">${compact(x.selling*x.beyondPct/100)}</div><div class="rp-pct">${x.beyondPct.toFixed(0)}%</div></td>`:'<td class="rp-cell beyond"><span class="rp-dash">-</span></td>'}
     </tr>`;
   }).join('');
 
@@ -5877,7 +5968,8 @@ function renderRevenuePlan(list){
     onplan:     {icon:'\u25CF', label:'ตรงแผน',        cls:'onplan'},
     notstarted: {icon:'\u25CB', label:'ยังไม่เริ่มงาน', cls:'notstarted'},
   };
-  const monthlyHtml = thisMonthItems.length ? `<div class="rp-month">
+  // ส่วนโฟกัสเดือนนี้ใช้เฉพาะเมื่อวันนี้อยู่ในปีของแผน (ปีแผนผ่านไปแล้ว เดือน ธ.ค. ไม่ใช่ "เดือนนี้" อีกต่อไป)
+  const monthlyHtml = (RN.state === 'in' && thisMonthItems.length) ? `<div class="rp-month">
     <div class="rp-month-h">📅 โฟกัสเดือน${RP_MONTH_TH[nowM]} - ${dLeft>0?`เหลืออีก ${dLeft} วัน`:'วันสุดท้ายของเดือน'} (วันที่ ${today2.getDate()}/${dInMonth})</div>
     <div class="rp-todo">
       <div class="rp-todo-h">สิ่งที่ควรทำในช่วงนี้</div>
@@ -5907,7 +5999,7 @@ function renderRevenuePlan(list){
         let fixRows = '';
         if(remSum > 0){
           const rows = remIdx.map(i=>({label:RP_MONTH_TH[i], oldV:x.monthPct[i], newV:x.monthPct[i] + x.thisPct*(x.monthPct[i]/remSum)}));
-          if(x.beyondPct>0) rows.push({label:'หลังปี 69', oldV:x.beyondPct, newV:x.beyondPct + x.thisPct*(x.beyondPct/remSum)});
+          if(x.beyondPct>0) rows.push({label:`หลังปี ${String((RPY+543)%100).padStart(2,'0')}`, oldV:x.beyondPct, newV:x.beyondPct + x.thisPct*(x.beyondPct/remSum)});
           // เป้าของกลุ่มนี้ = ยอดเดิมรวม + ค่าติดลบที่ย้ายมา (ตั้งเดือนนี้เป็น 0) - ต้องรวมได้เป๊ะไม่งั้นกรอกแล้วไม่ครบ 100%
           const rTarget = Math.round((remSum + x.thisPct)*100)/100;
           const rRounded = rpRoundToTarget(rows.map(r=>r.newV), rTarget);
@@ -5966,9 +6058,9 @@ function renderRevenuePlan(list){
         const nowNew = Math.round(Math.max(0, eM - x.cPrev)*100)/100;
         const futIdx = []; for(let i=nowM+1;i<12;i++) if(x.monthPct[i] > 0) futIdx.push(i);
         const futRows = futIdx.map(i => ({i, label:RP_MONTH_TH[i], oldV:x.monthPct[i]}));
-        if(x.beyondPct > 0) futRows.push({i:12, label:'หลังปี 69', oldV:x.beyondPct});
+        if(x.beyondPct > 0) futRows.push({i:12, label:`หลังปี ${String((RPY+543)%100).padStart(2,'0')}`, oldV:x.beyondPct});
         // ไม่มีแผนเดือนถัดไปเลย - ส่วนที่เลื่อนออกไปใส่เดือนถัดไป (ธ.ค. = ไปหลังปี)
-        if(!futRows.length) futRows.push(nowM < 11 ? {i:nowM+1, label:RP_MONTH_TH[nowM+1], oldV:0} : {i:12, label:'หลังปี 69', oldV:0});
+        if(!futRows.length) futRows.push(nowM < 11 ? {i:nowM+1, label:RP_MONTH_TH[nowM+1], oldV:0} : {i:12, label:`หลังปี ${String((RPY+543)%100).padStart(2,'0')}`, oldV:0});
         const rest = Math.round((total - x.cPrev - nowNew)*100)/100;
         const wSum = futRows.reduce((a,r)=>a+r.oldV,0);
         const rawNew = futRows.map(r => wSum > 0 ? rest*r.oldV/wSum : rest/futRows.length);
@@ -6054,14 +6146,14 @@ function renderRevenuePlan(list){
     <div class="wow-overview">
       <div class="ov-stats">
         <div class="ov-stat">
-          <div class="ov-l">แผนรับรู้รายได้ปี 2026 (ทั้งทีม)</div>
+          <div class="ov-l">แผนรับรู้รายได้ปี ${RPY} (ทั้งทีม)</div>
           <div class="ov-v">${compact(teamTotal)}</div>
-          <div style="font-size:10.5px;color:var(--faint);margin-top:3px">รับรู้ก่อนปีนี้ ${compact(teamBF)}${teamBeyond>0?` · เลื่อนไปหลังปีนี้ ${compact(teamBeyond)}`:''}</div>
+          <div style="font-size:10.5px;color:var(--faint);margin-top:3px">รับรู้ก่อน${thisYr} ${compact(teamBF)}${teamBeyond>0?` · เลื่อนไปหลัง${thisYr} ${compact(teamBeyond)}`:''}</div>
         </div>
         <div class="ov-stat">
           <div class="ov-l">ผ่านไปแล้ว (ถึง${RP_MONTH_TH[nowM]})</div>
           <div class="ov-v">${compact(doneBaht)}</div>
-          <span class="ov-d flat">${teamTotal?(doneBaht/teamTotal*100).toFixed(0):0}% ของแผนปีนี้</span>
+          <span class="ov-d flat">${teamTotal?(doneBaht/teamTotal*100).toFixed(0):0}% ของแผน${thisYr}</span>
         </div>
         <div class="ov-stat">
           <div class="ov-l">เหลือต้องรับรู้อีก</div>
@@ -6071,7 +6163,7 @@ function renderRevenuePlan(list){
       </div>
     </div>
     <div class="rp-chart-wrap">
-      <div class="rp-chart-title">แผนรายได้สะสมทั้งทีม ปี 2026 <span class="rp-legend"><i class="solid"></i>ผ่านมาแล้ว <i class="dash"></i>แผนที่เหลือ</span></div>
+      <div class="rp-chart-title">แผนรายได้สะสมทั้งทีม ปี ${RPY} <span class="rp-legend"><i class="solid"></i>ผ่านมาแล้ว <i class="dash"></i>แผนที่เหลือ</span></div>
       ${chart}
     </div>
     <div class="rp-qs">${qCards}</div>
@@ -6087,7 +6179,7 @@ function renderRevenuePlan(list){
         <tfoot>
           <tr class="rp-total-row">
             <td class="rp-name">รวมทั้งทีมต่อเดือน <span class="rp-total-note">(บน = ยอดเดือนนั้น · ล่าง = สะสมตั้งแต่ต้นปี)</span></td>
-            <td class="rp-cell bf"><div class="rp-baht">${compact(teamBF)}</div><div class="rp-pct">ก่อนปีนี้</div></td>
+            <td class="rp-cell bf"><div class="rp-baht">${compact(teamBF)}</div><div class="rp-pct">ก่อน${thisYr}</div></td>
             ${teamMonth.map((v,i)=>{
               // แถวสรุปท้ายตาราง - เห็นทั้งยอดรายเดือนและยอดสะสม ทำให้ดูย้อนหลังได้ว่าเดือนไหนทำได้เท่าไหร่แล้ว
               const past = i < nowM, cur = i === nowM;
@@ -6096,11 +6188,11 @@ function renderRevenuePlan(list){
                 <div class="rp-cum">${compact(cumTeam[i])}</div>
               </td>`;
             }).join('')}
-            <td class="rp-cell beyond"><div class="rp-baht">${teamBeyond>0?compact(teamBeyond):'-'}</div><div class="rp-pct">หลังปีนี้</div></td>
+            <td class="rp-cell beyond"><div class="rp-baht">${teamBeyond>0?compact(teamBeyond):'-'}</div><div class="rp-pct">หลัง${thisYr}</div></td>
           </tr>
         </tfoot>
       </table>
-      <div class="rp-hint">ตัวเลขใหญ่ = มูลค่าที่วางแผนรับรู้เดือนนั้น (บาท) · ตัวเล็ก = % ของ Selling Price · สีเข้ม = สัดส่วนสูง · ชี้เมาส์เพื่อดูตัวเลขเต็ม · BF = รับรู้ก่อนปี 2026</div>
+      <div class="rp-hint">ตัวเลขใหญ่ = มูลค่าที่วางแผนรับรู้เดือนนั้น (บาท) · ตัวเล็ก = % ของ Selling Price · สีเข้ม = สัดส่วนสูง · ชี้เมาส์เพื่อดูตัวเลขเต็ม · BF = รับรู้ก่อนปี ${RPY}</div>
     </div>
     ${monthlyHtml}
     ${adviceHtml}`;
@@ -6135,18 +6227,32 @@ function renderRevenue(list){
       const cur = num(r['PMS Current %']);
       const plan = num(r['Rev Plan%']);            // เป้าสิ้นเดือน (ทางการ)
       const selling = num(r['Selling Price']);
-      const months = ['BF','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','>2026'];
+      // แผนแต่ละแถวเป็นของปีที่บอกด้วยหัว ">ปี" - ต้นปีไฟล์อาจยังเป็นแผนปีก่อน (ดู revPlanYear)
+      const Yr = revPlanYear(r) || today.getFullYear();
+      const NR = revPlanNow(Yr, today);
+      const months = ['BF','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','>' + Yr];
       let cum = 0; const curvePts = months.map(m=>{ cum += num(r[m]); return cum; });
 
-      let monIdx = months.indexOf(monthLabel);
-      if(monIdx < 0) monIdx = months.length - 2;
-      const prevCum = monIdx > 0 ? curvePts[monIdx-1] : 0;
-      const planToday = prevCum + (plan - prevCum) * dayFrac;  // เป้าปรับตามวันที่วันนี้ - ใช้ตัดสินสถานะจริง
+      let monIdx, rowFrac, planToday;
+      if(NR.state === 'past'){
+        // ปีแผนผ่านไปแล้ว: เป้า = สะสมถึงสิ้นปีแผน + ส่วน >ปี ทยอยตามเวลา · จุดวันนี้อยู่ระหว่าง ธ.ค. กับ >ปี
+        monIdx = months.length - 1;
+        rowFrac = revBeyondFrac(r, Yr, today, parseD(p['Plan End Date']));
+        planToday = revPastYearExpected(r, Yr, today, parseD(p['Plan End Date']));
+      } else if(NR.state === 'future'){
+        monIdx = 0; rowFrac = 0; planToday = num(r['BF']);
+      } else {
+        monIdx = months.indexOf(monthLabel);
+        if(monIdx < 0) monIdx = months.length - 2;
+        rowFrac = dayFrac;
+        const prevCum = monIdx > 0 ? curvePts[monIdx-1] : 0;
+        planToday = prevCum + (plan - prevCum) * dayFrac;  // เป้าปรับตามวันที่วันนี้ - ใช้ตัดสินสถานะจริง
+      }
       const diffPct = planToday - cur;              // ค่าที่ใช้จัดอันดับ/ให้สีจริง (แฟร์กว่า)
       const diffPctOfficial = plan - cur;           // เก็บไว้อ้างอิงเทียบให้เห็นส่วนต่าง
       const diffBaht = diffPct/100 * selling;        // คำนวณเองด้วยวิธีเดียวกับที่ชีทใช้ (ยืนยันแล้วว่า Diff(Baht)=diffPct/100*Selling Price)
 
-      return {p, r, acc, cur, plan, planToday, diffPct, diffPctOfficial, diffBaht, selling, curvePts, months, monIdx, dayFrac, sendUpdate: r['Send Update']};
+      return {p, r, acc, cur, plan, planToday, diffPct, diffPctOfficial, diffBaht, selling, curvePts, months, monIdx, dayFrac: rowFrac, sendUpdate: r['Send Update']};
     });
 
   const missingN = revList.length - items.length;
@@ -6185,7 +6291,12 @@ function renderRevenue(list){
       <div class="ov-stat">
         <div class="ov-l">Revenue Attainment ถ่วงมูลค่า</div>
         <div class="ov-v">${wCur.toFixed(1)}%<span style="font-size:12px;color:var(--faint);font-weight:500"> / เป้าวันนี้ ${wPlanToday.toFixed(1)}%</span></div>
-        <div style="font-size:10.5px;color:var(--faint);margin-top:3px">เป้าสิ้นเดือนทางการ ${wPlanEOM.toFixed(1)}% - เป้าวันนี้คิดตามสัดส่วนวันที่ผ่านไปแล้ว ${today.getDate()} จาก ${daysInMonth} วันของเดือนนี้</div>
+        <div style="font-size:10.5px;color:var(--faint);margin-top:3px">${(() => { const RY = revMainYear(), st = revPlanNow(RY, today).state;
+          return st === 'past'
+            ? `แผนรายได้ในระบบยังเป็นของปี ${RY} - เป้าวันนี้ = แผนสะสมถึงสิ้นปี ${RY} + ส่วนที่เลื่อนไปหลังปีทยอยตามเวลาถึงวันจบแผน (รอแผนปี ${today.getFullYear()} จากบัญชี)`
+            : st === 'future'
+            ? `แผนรายได้ในระบบเป็นของปี ${RY} ซึ่งยังไม่เริ่ม - เป้าวันนี้ = รับรู้ก่อนปี ${RY}`
+            : `เป้าสิ้นเดือนทางการ ${wPlanEOM.toFixed(1)}% - เป้าวันนี้คิดตามสัดส่วนวันที่ผ่านไปแล้ว ${today.getDate()} จาก ${daysInMonth} วันของเดือนนี้`; })()}</div>
       </div>
       <div class="ov-stat">
         <div class="ov-l">ส่วนต่างรายได้สะสมรวม <span style="font-weight:400">(เทียบเป้าวันนี้)</span></div>
