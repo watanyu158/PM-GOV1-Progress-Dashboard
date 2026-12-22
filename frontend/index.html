@@ -2349,7 +2349,11 @@
   .wli-list details{border-top:1px solid var(--line-soft);padding:8px 0;}
   .wli-list details:first-of-type{border-top:none;}
   .wli-list summary{cursor:pointer;font-weight:600;font-size:12.5px;color:var(--ink);}
-  .wli-proj{min-width:680px;margin-top:6px;font-size:12px;}
+  /* ทุกคนใช้ความกว้างคอลัมน์ชุดเดียวกัน (table-layout:fixed + colgroup) - ไม่งั้นแต่ละตารางกว้างตามเนื้อหาของตัวเอง คอลัมน์ข้ามคนไม่ตรงกัน */
+  .wli-proj{min-width:680px;width:100%;table-layout:fixed;margin-top:6px;font-size:12px;}
+  .wli-proj col.c-name{width:36%;} .wli-proj col.c-n{width:6%;} .wli-proj col.c-pts{width:9%;}
+  .wli-proj col.c-phase{width:28%;} .wli-proj col.c-end{width:15%;}
+  .wli-proj td{overflow-wrap:anywhere;}
   .wli-proj th{padding:0 8px 7px;text-transform:none;letter-spacing:.02em;vertical-align:bottom;}
   .wli-proj td{padding:8px;vertical-align:top;}
   .wli-proj td.n,.wli-proj th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
@@ -12934,7 +12938,7 @@ function renderWorkloadIndex(list){
   const listHtml = rows.filter(r => r.items.length).map(r => {
     const its = r.items.slice().sort((a, b) => (b.inNow - a.inNow) || b.pts - a.pts || a.name.localeCompare(b.name));
     return `<details data-key="${ppwEsc(r.key)}"${openKeys.has(r.key) ? ' open' : ''}><summary>${ppwEsc(r.pm)} · ${its.length} โครงการ · ${r.now} คะแนน</summary>
-      <div class="wli-scroll scroll-x-hint"><table class="wli-proj"><thead><tr><th>โครงการ</th><th class="n">L</th><th class="n">C</th><th class="n">คะแนน</th><th>ขั้นงานตามแผนตอนนี้</th><th class="n">วันจบตามสัญญา</th></tr></thead><tbody>
+      <div class="wli-scroll scroll-x-hint"><table class="wli-proj"><colgroup><col class="c-name"><col class="c-n"><col class="c-n"><col class="c-pts"><col class="c-phase"><col class="c-end"></colgroup><thead><tr><th>โครงการ</th><th class="n">L</th><th class="n">C</th><th class="n">คะแนน</th><th>ขั้นงานตามแผนตอนนี้</th><th class="n">วันจบตามสัญญา</th></tr></thead><tbody>
       ${its.map(i => `<tr>
         <td><div>${ppwEsc(i.name)}</div><div class="wli-sm">${ppwEsc(i.code)}${i.inNow ? '' : ` · ได้รับมอบหมาย ${fmtDObj(i.start)} (ยังไม่นับในตอนนี้)`}${i.bonus ? ` · ${wliBonusTxt(i)}` : ''}</div></td>
         <td class="n">${i.lv}</td><td class="n">${i.cx}</td><td class="n">${i.pts}${i.bonus ? `<div class="wli-sm">${i.base} + ${i.bonus}</div>` : ''}</td>
